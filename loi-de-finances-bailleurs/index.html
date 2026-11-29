@@ -148,14 +148,31 @@ td .statut{margin-top:2px}
 .sources ul{font-size:.9rem}
 .sources li{font-size:.9rem}
 
-/* ENCARTS APP — discrets : texte courant sur fond vert d'eau, filet
-   vert à gauche, lien texte. Ni image ni badge. */
-:root{--surface-sage:#ECEFE4}
-.encart-app{background:var(--surface-sage);border-left:3px solid var(--mint);border-radius:0 var(--r-md) var(--r-md) 0;padding:16px 20px;margin:28px 0 8px}
-.article-content .encart-app p{margin:0;font-size:.98rem;line-height:1.7;color:var(--ink);font-weight:400;max-width:70ch}
-.encart-app a{color:var(--mint);font-weight:600;text-decoration:none;white-space:nowrap}
-.encart-app a:hover{text-decoration:underline;text-underline-offset:3px}
-.encart-app a:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:3px}
+/* CARTE APERÇU APP — distincte des notes informatives : carte blanche,
+   texte à gauche, aperçu façon app à droite (empilés sur mobile).
+   L'aperçu est du HTML, avec une pastille « Exemple » : aucune image. */
+:root{--surface-warm:#F2ECDF}
+.carte-apercu{display:grid;grid-template-columns:1fr;gap:20px;background:#fff;border:1px solid rgba(17,19,21,.06);border-radius:20px;box-shadow:0 1px 2px rgba(17,19,21,.04),0 12px 32px rgba(17,19,21,.06);padding:24px 22px;margin:40px 0 44px}
+@media(min-width:900px){.carte-apercu{grid-template-columns:3fr 2fr;gap:28px;padding:28px 32px;align-items:center}}
+.carte-apercu .ca-texte{min-width:0}
+.article-content .carte-apercu p{max-width:none}
+.article-content .carte-apercu p.ca-entete{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:500 13px/1.3 var(--sans);color:var(--ink-light)}
+.ca-icone{flex:none;display:block;width:36px;height:36px;border-radius:9px;overflow:hidden;box-shadow:0 1px 2px rgba(17,19,21,.12)}
+.ca-icone svg{display:block;width:36px;height:36px}
+.article-content .carte-apercu p.ca-titre{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:var(--ink);margin:0 0 8px}
+@media(min-width:900px){.article-content .carte-apercu p.ca-titre{font-size:26px}}
+.article-content .carte-apercu p.ca-desc{font-size:.95rem;line-height:1.6;color:var(--ink-soft);font-weight:400;margin:0 0 18px;max-width:46ch}
+.ca-bouton{display:flex;justify-content:center;align-items:center;width:100%;box-sizing:border-box;background:#2D6A4F;color:#fff;font:600 .92rem/1.2 var(--sans);padding:13px 22px;border-radius:999px;text-decoration:none;transition:background .15s,transform .15s}
+@media(min-width:900px){.ca-bouton{display:inline-flex;width:auto}}
+.ca-bouton:hover{background:#245C43;transform:translateY(-1px)}
+.ca-bouton:focus-visible{outline:2px solid #2D6A4F;outline-offset:3px}
+.article-content .carte-apercu p.ca-mention{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--ink-light);font-weight:400}
+@media(max-width:899px){.article-content .carte-apercu p.ca-mention{text-align:center}}
+.ca-mini{position:relative;background:var(--surface-warm);border-radius:14px;padding:34px 16px 6px}
+.ca-exemple{position:absolute;top:10px;right:10px;font:600 10.5px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:#5E4E22;background:rgba(255,255,255,.8);padding:4px 8px;border-radius:999px}
+.ca-ligne{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;font-size:.88rem;line-height:1.35;color:var(--ink-soft)}
+.ca-ligne + .ca-ligne{border-top:1px solid rgba(17,19,21,.08)}
+.ca-ligne strong{flex:none;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* CARTE APP — avant la FAQ */
 .carte-app{margin:56px 0 8px;padding:28px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface-strong);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -357,8 +374,21 @@ td .statut{margin-top:2px}
       </table>
     </div>
     <p class="source-note">Source&nbsp;: loi n° 2025-1403 du 30 décembre 2025 de financement de la sécurité sociale pour 2026, article 12&nbsp;; article L136-8, IV du code de la sécurité sociale.</p>
-    <aside class="encart-app" aria-label="BailleurSuite">
-      <p>En LMNP, BailleurSuite calcule vos prélèvements sociaux à 18,6&nbsp;% sur votre propre résultat. <a target="_blank" rel="noopener" href="https://apps.apple.com/app/apple-store/id6772793420?pt=128946892&amp;ct=loi_finances_csg&amp;mt=8" onclick="track('AppStore_Click',{ct:'loi_finances_csg'})">Voir dans BailleurSuite&nbsp;→</a></p>
+    <aside class="carte-apercu" aria-labelledby="ca-titre-1">
+      <div class="ca-texte">
+        <p class="ca-entete"><span class="ca-icone" aria-hidden="true"><svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ca-eg-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D6A4F"/><stop offset="1" stop-color="#3D8B68"/></linearGradient></defs><rect width="320" height="320" fill="url(#ca-eg-1)"/><g transform="scale(1.6)"><g transform="translate(-14,0.8)"><path d="M 66 150 L 66 70 L 90 44 L 120 44 Q 152 44 152 68 Q 152 92 120 92 Q 156 98 156 122 Q 156 150 120 150 Z M 96 64 L 96 91 L 113 91 Q 126 91 126 77.5 Q 126 64 113 64 Z M 96 99 L 96 130 L 117 130 Q 130 130 130 114.5 Q 130 99 117 99 Z" fill="#FFFFFF" fill-rule="evenodd"/></g></g></svg></span>Dans l'app BailleurSuite</p>
+        <p class="ca-titre" id="ca-titre-1">Le 18,6&nbsp;%, appliqué à vos chiffres.</p>
+        <p class="ca-desc">BailleurSuite calcule le résultat LMNP de chacun de vos biens et les prélèvements sociaux qui s'y appliquent.</p>
+        <a class="ca-bouton" target="_blank" rel="noopener" href="https://apps.apple.com/app/apple-store/id6772793420?pt=128946892&amp;ct=loi_finances_csg&amp;mt=8" onclick="track('AppStore_Click',{ct:'loi_finances_csg'})">Calculer avec mes biens</a>
+        <p class="ca-mention">Gratuit · Sans compte · iPhone, iPad et Mac</p>
+      </div>
+      <div class="ca-apercu" aria-label="Exemple d'affichage dans l'app">
+        <div class="ca-mini">
+          <span class="ca-exemple">Exemple</span>
+          <div class="ca-ligne"><span>Résultat LMNP 2026</span><strong>6&nbsp;000&nbsp;€</strong></div>
+          <div class="ca-ligne"><span>Prélèvements sociaux (18,6&nbsp;%)</span><strong>1&nbsp;116&nbsp;€</strong></div>
+        </div>
+      </div>
     </aside>
 
     <h2 id="budget-2027">Budget 2027&nbsp;: où en est le plafonnement de l'amortissement LMNP&nbsp;?</h2>
@@ -380,8 +410,20 @@ td .statut{margin-top:2px}
       <li>les résidences étudiantes, seniors et les EHPAD hors plafond, mais pas hors fin du report.</li>
     </ul>
     <p>Application envisagée&nbsp;: revenus 2027. <span class="statut statut-discussion">En discussion — 26/11/2026</span></p>
-    <aside class="encart-app" aria-label="BailleurSuite">
-      <p>Le projet prévoit un plafond de 7&nbsp;000&nbsp;€ par foyer. BailleurSuite calcule votre amortissement LMNP de l'année à partir de vos biens. Gratuit, sans compte. <a target="_blank" rel="noopener" href="https://apps.apple.com/app/apple-store/id6772793420?pt=128946892&amp;ct=loi_finances_lmnp&amp;mt=8" onclick="track('AppStore_Click',{ct:'loi_finances_lmnp'})">Voir mon amortissement&nbsp;→</a></p>
+    <aside class="carte-apercu" aria-labelledby="ca-titre-2">
+      <div class="ca-texte">
+        <p class="ca-entete"><span class="ca-icone" aria-hidden="true"><svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ca-eg-2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D6A4F"/><stop offset="1" stop-color="#3D8B68"/></linearGradient></defs><rect width="320" height="320" fill="url(#ca-eg-2)"/><g transform="scale(1.6)"><g transform="translate(-14,0.8)"><path d="M 66 150 L 66 70 L 90 44 L 120 44 Q 152 44 152 68 Q 152 92 120 92 Q 156 98 156 122 Q 156 150 120 150 Z M 96 64 L 96 91 L 113 91 Q 126 91 126 77.5 Q 126 64 113 64 Z M 96 99 L 96 130 L 117 130 Q 130 130 130 114.5 Q 130 99 117 99 Z" fill="#FFFFFF" fill-rule="evenodd"/></g></g></svg></span>Dans l'app BailleurSuite</p>
+        <p class="ca-titre" id="ca-titre-2">Votre amortissement LMNP, face au plafond envisagé.</p>
+        <p class="ca-desc">Le projet prévoit un plafond de 7&nbsp;000&nbsp;€ par foyer. BailleurSuite calcule votre amortissement de l'année à partir de vos biens.</p>
+        <a class="ca-bouton" target="_blank" rel="noopener" href="https://apps.apple.com/app/apple-store/id6772793420?pt=128946892&amp;ct=loi_finances_lmnp&amp;mt=8" onclick="track('AppStore_Click',{ct:'loi_finances_lmnp'})">Voir mon amortissement</a>
+        <p class="ca-mention">Gratuit · Sans compte · iPhone, iPad et Mac</p>
+      </div>
+      <div class="ca-apercu" aria-label="Exemple d'affichage dans l'app">
+        <div class="ca-mini">
+          <span class="ca-exemple">Exemple</span>
+          <div class="ca-ligne"><span>Amortissement LMNP 2026</span><strong>5&nbsp;840&nbsp;€</strong></div>
+        </div>
+      </div>
     </aside>
 
     <h2 id="ce-qui-ne-change-pas">Ce qui ne change pas</h2>
