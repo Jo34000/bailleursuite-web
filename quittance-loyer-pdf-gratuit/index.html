@@ -2068,11 +2068,61 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 140, 115);
     doc.text('Généré par BailleurSuite · bailleursuite.fr · Outil gratuit pour bailleurs particuliers', W / 2, 292, { align: 'center' });
 
-    doc.save(`quittance-${loc.replace(/\s+/g,'-').toLowerCase()}-${debut?.slice(0,7) || 'loyer'}.pdf`);
+    const nomFichier = `quittance-${loc.replace(/\s+/g,'-').toLowerCase()}-${debut?.slice(0,7) || 'loyer'}.pdf`;
     track('Quittance_Generee');
-    // Après le téléchargement, jamais avant ; isolé pour qu'une erreur
-    // de la fenêtre ne puisse rien coûter au PDF, déjà parti.
-    try { planifierFenetreQuittance(); } catch (e) { /* fenêtre ignorée */ }
+    // La fenêtre s'ouvre après l'enregistrement, jamais avant ; isolée pour
+    // qu'une erreur de sa part ne puisse rien coûter au PDF.
+    enregistrerPDF(doc, nomFichier, () => {
+      try { planifierFenetreQuittance(); } catch (e) { /* fenêtre ignorée */ }
+    });
+  }
+
+  /* ── Enregistrement du PDF ─────────────────────────────────────
+   * doc.save() de jsPDF ne « télécharge » pas sur iPhone : Safari ouvre
+   * le PDF à la place de la page. Le visiteur quittait le site, et la
+   * fenêtre après téléchargement n'avait plus de page où s'afficher.
+   *
+   * iPhone et iPad : feuille de partage iOS avec le fichier (Enregistrer
+   * dans Fichiers, Mail, Messages…). La page reste là ; la suite
+   * (fenêtre) attend que la feuille soit refermée.
+   * Ailleurs, ou si le partage de fichiers manque : lien de
+   * téléchargement à attribut download, sans quitter la page. */
+  function estIOS() {
+    return /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function telechargerFichier(blob, nom) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nom; a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Révocation différée : le navigateur lit encore l'URL après le clic.
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  function enregistrerPDF(doc, nom, ensuite) {
+    const blob = doc.output('blob');
+    if (estIOS() && navigator.canShare && typeof File === 'function') {
+      let fichier = null;
+      try { fichier = new File([blob], nom, { type: 'application/pdf' }); } catch (e) { fichier = null; }
+      if (fichier && navigator.canShare({ files: [fichier] })) {
+        navigator.share({ files: [fichier], title: nom })
+          .catch((err) => {
+            // Feuille refermée sans choix : rien à faire. Autre refus
+            // (geste utilisateur perdu, partage indisponible) : on
+            // retombe sur le téléchargement.
+            if (!err || err.name !== 'AbortError') telechargerFichier(blob, nom);
+          })
+          .finally(ensuite);
+        return;
+      }
+    }
+    telechargerFichier(blob, nom);
+    ensuite();
   }
 
   /* ── Fenêtre après téléchargement ──────────────────────────────
