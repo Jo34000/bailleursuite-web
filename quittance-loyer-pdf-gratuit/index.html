@@ -25,7 +25,7 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication","dateModified":"2026-11-28",
+    "@type": "WebApplication","dateModified":"2026-12-01",
     "name": "Générateur de quittance de loyer PDF gratuit",
     "description": "Outil gratuit pour générer une quittance de loyer PDF conforme à la loi du 6 juillet 1989 en 30 secondes.",
     "url": "https://bailleursuite.fr/quittance-loyer-pdf-gratuit",
@@ -1422,7 +1422,7 @@
           <p>BailleurSuite prépare votre quittance chaque mois&nbsp;: vous l'envoyez en un geste, par mail ou message. Elle reste archivée pour votre déclaration.</p>
           <div class="upsell-features">
             <span class="upsell-feature">Quittance prête chaque mois, pour chaque locataire</span>
-            <span class="upsell-feature">Révision IRL calculée à la date anniversaire du bail</span>
+            <span class="upsell-feature">Révision IRL calculée pour la date anniversaire du bail</span>
             <span class="upsell-feature">Données stockées sur votre iPhone, sans compte</span>
           </div>
         </div>
@@ -1455,7 +1455,7 @@
           <p>BailleurSuite prépare votre quittance chaque mois&nbsp;: vous l'envoyez en un geste, par mail ou message. Elle reste archivée pour votre déclaration.</p>
           <div class="upsell-features">
             <span class="upsell-feature">Quittance prête chaque mois, pour chaque locataire</span>
-            <span class="upsell-feature">Révision IRL calculée à la date anniversaire du bail</span>
+            <span class="upsell-feature">Révision IRL calculée pour la date anniversaire du bail</span>
             <span class="upsell-feature">Données stockées sur votre iPhone, sans compte</span>
           </div>
         </div>
@@ -1498,7 +1498,7 @@
       </div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;">
         <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="8" y1="3" x2="8" y2="6"/><line x1="16" y1="3" x2="16" y2="6"/></svg> Publié : janvier 2026</span>
-        <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><polyline points="20 4 20 8 16 8"/></svg> Mis à jour : 28 novembre 2026</span>
+        <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><polyline points="20 4 20 8 16 8"/></svg> Mis à jour : 1<sup>er</sup> décembre 2026</span>
         <span>⏱ Lecture : 6 min</span>
       </div>
     </div>
@@ -1740,7 +1740,7 @@
     <p class="qm-texte" id="qm-texte">BailleurSuite garde votre bail, votre locataire et vos montants. Chaque mois, la quittance est prête&nbsp;: il ne reste qu'à l'envoyer.</p>
     <ul class="qm-puces">
       <li>Toutes vos quittances archivées pour la déclaration</li>
-      <li>Révision IRL calculée à la date anniversaire du bail</li>
+      <li>Révision IRL calculée pour la date anniversaire du bail</li>
     </ul>
     <!-- Action selon l'appareil (voir appareilFenetre() plus bas) : un seul
          bloc visible. iPhone, iPad, Mac : l'App Store. Autre ordinateur :
@@ -2153,8 +2153,8 @@
 
   /* Appareil du visiteur, pour proposer l'action qui a un sens :
    * « apple » (iPhone, iPad, Mac : l'App Store), « android » (pas d'app :
-   * rappel e-mail), « autre » (ordinateur Windows ou Linux, et tout cas
-   * non reconnu : QR pour l'iPhone + rappel e-mail). Un iPad récent se
+   * simple mention des plateformes), « autre » (ordinateur Windows ou
+   * Linux, et tout cas non reconnu : QR pour l'iPhone). Un iPad récent se
    * présente comme un Mac ; il reste dans « apple » dans les deux cas. */
   function appareilFenetre() {
     try {

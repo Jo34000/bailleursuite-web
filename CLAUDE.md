@@ -36,6 +36,15 @@
   comme un plafond. Quittances : l'app les PRÉPARE chaque mois,
   l'utilisateur les envoie (aucun envoi automatique). Prêt : « capital
   restant dû calculé depuis le prêt saisi », jamais « synchronisé ».
+- L'app n'envoie aucune notification ni aucun rappel d'échéance (IRL,
+  loyer, régularisation, seuils) : elle calcule, l'utilisateur
+  déclenche. Seule exception : la notification locale du bilan mensuel
+  « Votre mois », le 1er du mois.
+- Statistiques d'utilisation anonymes via TelemetryDeck (UE) : ne
+  jamais écrire que l'app ne collecte aucune donnée ; écrire qu'elle ne
+  collecte aucune information saisie.
+- Relance : l'app prépare un message de relance, l'utilisateur
+  l'envoie.
 - Plateformes : iPhone, iPad et Mac (puce Apple). Données sur les
   appareils de l'utilisateur et son iCloud, aucun serveur BailleurSuite.
 - Chiffres fiscaux et cellules concurrentes : uniquement depuis une
