@@ -87,11 +87,19 @@ async function lirePeriode(dates) {
   for (const c of tousCt) for (const d of dates) clesCt.push(`stats:AppStore_Click:${c}:${d}`);
   const valeursCt = await lire(clesCt);
 
+  // Les mêmes clés donnent aussi le détail jour par jour, gardé pour les
+  // seuls jours non nuls : c'est ce qu'affiche un clic sur une barre du
+  // graphique des clics App Store.
   const parCt = {};
+  const parCtJour = {};
   let k = 0;
   for (const c of tousCt) {
     let somme = 0;
-    for (let d = 0; d < dates.length; d++) somme += valeursCt[k++];
+    for (let d = 0; d < dates.length; d++) {
+      const v = valeursCt[k++];
+      if (v > 0) (parCtJour[c] = parCtJour[c] || {})[dates[d]] = v;
+      somme += v;
+    }
     if (somme > 0) parCt[c] = somme;
   }
 
@@ -119,7 +127,7 @@ async function lirePeriode(dates) {
     for (let d = 0; d < dates.length; d++) somme += valeursApp[r++];
     fenetreParAppareil[a] = somme;
   }
-  return { evenements, parCt, parPage, fenetreParAppareil };
+  return { evenements, parCt, parCtJour, parPage, fenetreParAppareil };
 }
 
 export default async function handler(req, res) {
@@ -155,6 +163,7 @@ export default async function handler(req, res) {
       periode: { debut: dates[0], fin: dates[dates.length - 1], jours },
       evenements: periode.evenements,
       appstore_par_ct: periode.parCt,
+      appstore_par_ct_jour: periode.parCtJour,
       visites_par_page: periode.parPage,
       fenetre_par_appareil: periode.fenetreParAppareil,
       ct_connus: CT_CONNUS,

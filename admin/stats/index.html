@@ -100,6 +100,22 @@
            font-size: .78rem; padding: 6px 9px; border-radius: 8px; white-space: nowrap;
            transform: translate(-50%, -100%); opacity: 0; transition: opacity .1s; }
   .bulle.visible { opacity: 1; }
+  .graphe .cible.cliquable { cursor: pointer; }
+  .graphe .cible.cliquable:focus { outline: none; }
+  .graphe .cible.cliquable:focus-visible { outline: 2px solid var(--mint, #2D6A4F); }
+  .graphe.selection .barre-jour { opacity: .35; }
+  .graphe.selection .barre-jour.choisi { opacity: 1; fill: #1A4A35; }
+  .detail-clics { margin: 12px 0 4px; background: #fff; border: 1px solid var(--line, rgba(28,26,20,.1));
+                  border-radius: var(--r-md, 14px); padding: 4px 18px; }
+  .detail-clics > summary { cursor: pointer; font-size: .85rem; font-weight: 600; padding: 12px 0; }
+  .detail-clics[open] { padding-bottom: 14px; }
+  .dc-tete { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin: 0 0 10px; }
+  .dc-tete h3 { margin: 0; }
+  .dc-tout { font: inherit; font-size: .8rem; color: var(--mint, #2D6A4F); background: none; border: 0;
+             padding: 0; cursor: pointer; text-decoration: underline; }
+  .carte.cliquable { cursor: pointer; }
+  .carte.cliquable:hover { border-color: var(--mint, #2D6A4F); }
+  .carte.cliquable .nom::after { content: ' ›'; color: var(--mint, #2D6A4F); }
   .legende { font-size: .75rem; color: var(--ink-light); margin: 10px 0 0; line-height: 1.6; }
   .periode { font-size: .86rem; color: var(--ink-light); line-height: 1.6; margin: -8px 0 28px; }
   .cartes-ess { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 12px; }
@@ -181,6 +197,16 @@
         <div class="graphe" id="graphe-visites"><h3 id="titre-visites">Pages vues</h3></div>
         <div class="graphe" id="graphe-clics"><h3>Clics App Store</h3></div>
       </div>
+      <details class="detail-clics" id="detail-clics">
+        <summary>Détail des clics App Store</summary>
+        <div class="dc-tete">
+          <h3 id="dc-titre"></h3>
+          <button type="button" id="dc-tout" class="dc-tout" hidden>Voir toute la période</button>
+        </div>
+        <div class="tableau cartes-mobile"><table id="tbl-dc"></table></div>
+        <p class="legende">Touchez une barre du graphique « Clics App Store » pour
+          voir les clics de ce jour, emplacement par emplacement.</p>
+      </details>
       <p class="legende">Constats calculés à partir des compteurs : une page n'est
         jugée qu'au-delà de 30 pages vues, et son taux de clic est comparé à celui
         du site. Les compteurs n'ont ni identifiant ni session : les taux sont
@@ -541,8 +567,9 @@
   }
 
   /* ── Graphiques (une série chacun, colonnes, survol) ────────── */
-  function graphe(id, parJour, unite) {
+  function graphe(id, parJour, unite, choisir) {
     var boite = $(id);
+    boite.classList.remove('selection');
     [].slice.call(boite.querySelectorAll('svg, .bulle')).forEach(function (n) { n.remove(); });
     var jours = Object.keys(parJour), vals = jours.map(function (j) { return parJour[j] || 0; });
     var max = Math.max.apply(null, vals.concat([1]));
@@ -570,10 +597,26 @@
     jours.forEach(function (j, i) {
       var v = vals[i], h = v ? Math.max(2, (bas - 8) * v / max) : 0;
       var x = G + larg * i + 1, w = Math.max(1, larg - 2), y = bas - h, r = Math.min(4, w / 2, h);
-      var cible = el('rect', { x: G + larg * i, y: 0, width: larg, height: bas, fill: 'transparent', class: 'cible' });
-      if (h) el('path', { class: 'barre-jour', d: 'M' + x + ',' + bas + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
+      var cible = el('rect', { x: G + larg * i, y: 0, width: larg, height: bas, fill: 'transparent', class: 'cible' + (choisir ? ' cliquable' : '') });
+      var barre;
+      if (h) barre = el('path', { class: 'barre-jour', d: 'M' + x + ',' + bas + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
         'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + bas + 'Z' });
-      else el('rect', { x: x, y: bas, width: 0, height: 0, class: 'barre-jour' });
+      else barre = el('rect', { x: x, y: bas, width: 0, height: 0, class: 'barre-jour' });
+      if (choisir) {
+        // Clic, toucher ou clavier : la barre choisie reste en évidence
+        // et le détail du jour s'ouvre sous les graphiques.
+        cible.setAttribute('tabindex', '0'); cible.setAttribute('role', 'button');
+        cible.setAttribute('aria-label', jjmm(j) + ' : ' + nombre(v) + ' ' + unite.toLowerCase() + ', voir le détail');
+        var activer = function () {
+          [].forEach.call(boite.querySelectorAll('.barre-jour.choisi'), function (b) { b.classList.remove('choisi'); });
+          barre.classList.add('choisi'); boite.classList.add('selection');
+          choisir(j);
+        };
+        cible.addEventListener('click', activer);
+        cible.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activer(); }
+        });
+      }
       cible.addEventListener('mouseenter', function () {
         var r2 = boite.getBoundingClientRect(), rs = svg.getBoundingClientRect();
         bulle.textContent = j.slice(8, 10) + '/' + j.slice(5, 7) + ' : ' + nombre(v) + ' ' + unite.toLowerCase();
@@ -647,6 +690,66 @@
     $('periode').textContent = t;
   }
 
+  /* ── Détail des clics App Store ────────────────────────────────
+   * Sur la période (par défaut, ou depuis la carte) ou pour un jour
+   * (barre du graphique) : une ligne par emplacement, rattaché à sa page. */
+  var CT_PAGE = {};
+  function pageDuCt(ct) {
+    if (!Object.keys(CT_PAGE).length) {
+      LIGNES_PAGES.forEach(function (l) { l[2].forEach(function (c) { CT_PAGE[c] = [l[0], l[2].length > 1]; }); });
+      CT_PAGE.nav = ['Toutes pages', true]; CT_PAGE.footer = ['Toutes pages', true];
+    }
+    return CT_PAGE[ct] || ['Autre', true];
+  }
+  function detailClics(d, jour, ouvrir) {
+    var boite = $('detail-clics');
+    if (!jour) {
+      [].forEach.call(document.querySelectorAll('#graphe-clics .barre-jour.choisi'), function (b) { b.classList.remove('choisi'); });
+      $('graphe-clics').classList.remove('selection');
+    }
+    var parJour = d.appstore_par_ct_jour;
+    var totalJour = jour ? ((d.evenements.AppStore_Click || {}).par_jour || {})[jour] || 0 : total(d.evenements, 'AppStore_Click');
+    var lire = function (ct) {
+      if (!jour) return d.appstore_par_ct[ct] || 0;
+      return parJour && parJour[ct] ? parJour[ct][jour] || 0 : 0;
+    };
+    var lignes = ctConnus(d).map(function (ct) {
+      var org = lire(ct), ads = lire(ADS + ct), pg = pageDuCt(ct);
+      return { page: pg[0], empl: pg[1] ? (NOM_CT[ct] || 'Liens de la page') : 'Liens de la page', ct: ct, n: org + ads, ads: ads };
+    }).filter(function (l) { return l.n; }).sort(function (a, b) { return b.n - a.n || a.page.localeCompare(b.page); });
+    var somme = lignes.reduce(function (s, l) { return s + l.n; }, 0);
+    $('dc-titre').textContent = (jour ? 'Le ' + jjmmaaaa(jour) : 'Sur la période') + ' : ' + nombre(totalJour) + ' clic' + (totalJour > 1 ? 's' : '') + ' App Store';
+    $('dc-tout').hidden = !jour;
+    var t = $('tbl-dc'); t.innerHTML = '';
+    var tb = entete(t, ['Page', 'Emplacement', 'Clics', 'dont Google Ads', 'Part']);
+    t.querySelectorAll('th')[1].className = '';
+    if (jour && !parJour) {
+      var tr0 = document.createElement('tr'); cellule(tr0, 'Détail par jour indisponible : rechargez la page après le prochain déploiement.', 'etape'); tb.appendChild(tr0);
+    } else if (!lignes.length) {
+      var tr1 = document.createElement('tr'); cellule(tr1, 'Aucun clic App Store ' + (jour ? 'ce jour-là.' : 'sur la période.'), 'etape'); tb.appendChild(tr1);
+    }
+    lignes.forEach(function (l) {
+      var tr = document.createElement('tr');
+      var a = cellule(tr, l.page, 'etape'); a.title = 'Jeton : ' + l.ct;
+      cellule(tr, l.empl, 'etape');
+      cellule(tr, n0(l.n), cls0(l.n));
+      cellule(tr, n0(l.ads), cls0(l.ads));
+      cellule(tr, pct0(l.n, somme), 'num');
+      tb.appendChild(tr);
+    });
+    if (somme < totalJour && (parJour || !jour)) {
+      var tr2 = document.createElement('tr');
+      cellule(tr2, 'Sans emplacement reconnu', 'etape'); cellule(tr2, '—', 'etape');
+      cellule(tr2, n0(totalJour - somme), 'num'); cellule(tr2, '—', 'num'); cellule(tr2, '—', 'num');
+      tb.appendChild(tr2);
+    }
+    etiqueter(t);
+    if (ouvrir) {
+      boite.open = true;
+      boite.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
   function rendreEssentiel(d) {
     var P = d.precedent, aPrec = !!P;
     var lp = lignesPages(d);
@@ -664,7 +767,12 @@
       cv.appendChild(nv);
     }
     carte(c0, nombre(lp.visitesSite), 'Pages vues', evol(lp.visitesSite, aPrec ? total(P.evenements, 'Page_Vue') : 0, visitesComparables(d)));
-    carte(c0, nombre(clics), 'Clics App Store', evol(clics, aPrec ? total(P.evenements, 'AppStore_Click') : 0, aPrec));
+    var cc = carte(c0, nombre(clics), 'Clics App Store', evol(clics, aPrec ? total(P.evenements, 'AppStore_Click') : 0, aPrec));
+    cc.classList.add('cliquable'); cc.setAttribute('role', 'button'); cc.setAttribute('tabindex', '0');
+    cc.setAttribute('aria-label', 'Clics App Store : ' + nombre(clics) + ', voir le détail');
+    var ouvrirPeriode = function () { detailClics(d, null, true); };
+    cc.addEventListener('click', ouvrirPeriode);
+    cc.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrirPeriode(); } });
     carte(c0, lp.visitesSite ? txPct(lp.tauxSite) : '—', 'Taux de clic (clics ÷ pages vues)', null);
     carte(c0, nombre(pdf), 'Quittances PDF', evol(pdf, aPrec ? total(P.evenements, 'Quittance_Generee') : 0, aPrec));
 
@@ -689,7 +797,9 @@
       $('titre-visites').textContent = 'Pages vues';
     }
     graphe('graphe-visites', vj, 'Pages vues');
-    graphe('graphe-clics', d.evenements.AppStore_Click ? d.evenements.AppStore_Click.par_jour : {}, 'Clics');
+    graphe('graphe-clics', d.evenements.AppStore_Click ? d.evenements.AppStore_Click.par_jour : {}, 'Clics',
+      function (j) { detailClics(d, j, true); });
+    detailClics(d, null, false);
   }
 
   /* Tableau par page : une ligne par page, dépliable sur ses
@@ -936,6 +1046,8 @@
     });
     return L.join('\n');
   }
+
+  $('dc-tout').addEventListener('click', function () { if (dernier) detailClics(dernier, null, true); });
 
   $('csv').addEventListener('click', function () {
     if (!dernier) return;
