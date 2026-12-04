@@ -495,12 +495,17 @@
       out.push(['info', 'Aucune page n\'atteint encore ' + MIN_VISITES + ' pages vues sur la période : trop tôt pour juger page par page.']);
     }
     if (jugees.length) {
+      // « Convertit le mieux » ne vaut que pour une page au moins au
+      // niveau du site : avec une seule page jugée, elle était à la fois
+      // la meilleure et à améliorer.
       var meilleure = jugees.slice().sort(function (a, b) { return b.taux - a.taux; })[0];
-      out.push(['ok', meilleure.nom + ' convertit le mieux : ' + txPct(meilleure.taux) + ' de taux de clic (' + nombre(meilleure.clics) + ' clics pour ' + nombre(meilleure.vis) + ' pages vues), contre ' + txPct(site) + ' pour le site.']);
+      if (meilleure.verdict === 'ok' && meilleure.clics) {
+        out.push(['ok', meilleure.nom + ' convertit le mieux : ' + txPct(meilleure.taux) + ' de taux de clic (' + nombre(meilleure.clics) + ' clics pour ' + nombre(meilleure.vis) + ' pages vues), contre ' + txPct(site) + ' pour le site.']);
+      }
       var faibles = jugees.filter(function (l) { return l.verdict === 'faible'; }).sort(function (a, b) { return b.vis - a.vis; });
       if (faibles.length) {
         var f0 = faibles[0];
-        out.push(['alerte', f0.nom + ' attire du trafic (' + nombre(f0.vis) + ' pages vues) mais convertit peu : ' + txPct(f0.taux) + ', moins de la moitié du taux du site. Piste : rendre l\'appel vers l\'app plus visible sur cette page.']);
+        out.push(['alerte', f0.nom + ' attire du trafic (' + nombre(f0.vis) + ' pages vues) mais ' + (f0.clics ? 'convertit peu : ' + txPct(f0.taux) + ', moins de la moitié du taux du site (' + txPct(site) + ')' : 'aucun clic vers l\'App Store, contre ' + txPct(site) + ' de taux de clic pour le site') + '. Piste : rendre l\'appel vers l\'app plus visible sur cette page.']);
       }
     }
     if (visitesComparables(d)) {
