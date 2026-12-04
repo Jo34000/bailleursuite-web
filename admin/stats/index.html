@@ -102,7 +102,7 @@
   .bulle.visible { opacity: 1; }
   .legende { font-size: .75rem; color: var(--ink-light); margin: 10px 0 0; line-height: 1.6; }
   .periode { font-size: .86rem; color: var(--ink-light); line-height: 1.6; margin: -8px 0 28px; }
-  .cartes-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+  .cartes-ess { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 12px; }
   .constats { margin-bottom: 12px; }
   h4 { font-size: .85rem; font-weight: 600; color: var(--ink-light); margin: 16px 0 8px; }
   /* Ligne dépliable du tableau par page. */
@@ -118,7 +118,7 @@
                       color: var(--mint, #2D6A4F); font-weight: 700; padding: 10px 0; }
   .detail > section { margin: 8px 0 28px; }
   @media (max-width: 700px) {
-    .cartes-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cartes-ess { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .carte { padding: 14px 16px; }
     .carte .valeur { font-size: 1.5rem; }
     /* Tableaux en cartes : une ligne = une carte, chaque valeur précédée
@@ -175,14 +175,14 @@
 
     <section>
       <h2>L'essentiel</h2>
-      <div class="cartes cartes-4" id="cartes-ensemble"></div>
+      <div class="cartes cartes-ess" id="cartes-ensemble"></div>
       <ul class="constats" id="constats"></ul>
       <div class="graphes">
-        <div class="graphe" id="graphe-visites"><h3 id="titre-visites">Visites</h3></div>
+        <div class="graphe" id="graphe-visites"><h3 id="titre-visites">Pages vues</h3></div>
         <div class="graphe" id="graphe-clics"><h3>Clics App Store</h3></div>
       </div>
       <p class="legende">Constats calculés à partir des compteurs : une page n'est
-        jugée qu'au-delà de 30 visites, et son taux de clic est comparé à celui
+        jugée qu'au-delà de 30 pages vues, et son taux de clic est comparé à celui
         du site. Les compteurs n'ont ni identifiant ni session : les taux sont
         des ordres de grandeur.</p>
     </section>
@@ -190,9 +190,9 @@
     <section>
       <h2>Par page</h2>
       <div class="tableau cartes-mobile"><table id="tbl-pages"></table></div>
-      <p class="legende">Taux de clic = clics App Store posés sur la page ÷ visites
+      <p class="legende">Taux de clic = clics App Store posés sur la page ÷ pages vues
         de la page. Touchez le nom d'une page pour voir le détail de ses liens
-        vers l'App Store et ses visites venues de Google Ads. Verdict : ✓ au
+        vers l'App Store et ses pages vues venues de Google Ads. Verdict : ✓ au
         moins le taux du site · ≈ entre la moitié et le taux du site · ! moins
         de la moitié.</p>
     </section>
@@ -273,7 +273,8 @@
     Calculatrice_Resultat: 'Calculatrice',
     Email_Capture: 'Email',
     Home_MiniCalc: 'Mini-calc',
-    Page_Vue: 'Visites'
+    Page_Vue: 'Pages vues',
+    Visite: 'Visites'
   };
   function court(nom) { return COURT[nom] || nom.replace(/_/g, ' '); }
 
@@ -414,8 +415,8 @@
     lignes.forEach(function (l) {
       var tr = document.createElement('tr');
       cellule(tr, l[0], 'etape');
-      cellule(tr, nombre(l[1] || 0), 'num' + (l[1] ? '' : ' zero'));
-      cellule(tr, l[3] + (l[3] !== '—' ? ' ' + l[4] : ''), 'num');
+      cellule(tr, n0(l[1]), 'num' + (l[1] ? '' : ' zero'));
+      cellule(tr, l[1] && l[3] !== '—' ? l[3] + ' ' + l[4] : '—', 'num');
       var e = evol(l[1], l[2], aPrec); cellule(tr, e.t, 'num ' + e.c);
       tb.appendChild(tr);
     });
@@ -487,27 +488,27 @@
     var out = [];
     var lp = lignesPages(d), site = lp.tauxSite;
     if (!lp.visitesSite) {
-      out.push(['info', 'Pas encore de visites enregistrées : les taux de clic par page et les constats apparaîtront après quelques jours de trafic.']);
+      out.push(['info', 'Pas encore de pages vues enregistrées : les taux de clic par page et les constats apparaîtront après quelques jours de trafic.']);
     }
     var jugees = lp.lignes.filter(function (l) { return !l.transverse && l.verdict && l.verdict !== 'peu'; });
     if (lp.visitesSite && !jugees.length) {
-      out.push(['info', 'Aucune page n\'atteint encore ' + MIN_VISITES + ' visites sur la période : trop tôt pour juger page par page.']);
+      out.push(['info', 'Aucune page n\'atteint encore ' + MIN_VISITES + ' pages vues sur la période : trop tôt pour juger page par page.']);
     }
     if (jugees.length) {
       var meilleure = jugees.slice().sort(function (a, b) { return b.taux - a.taux; })[0];
-      out.push(['ok', meilleure.nom + ' convertit le mieux : ' + txPct(meilleure.taux) + ' de taux de clic (' + nombre(meilleure.clics) + ' clics pour ' + nombre(meilleure.vis) + ' visites), contre ' + txPct(site) + ' pour le site.']);
+      out.push(['ok', meilleure.nom + ' convertit le mieux : ' + txPct(meilleure.taux) + ' de taux de clic (' + nombre(meilleure.clics) + ' clics pour ' + nombre(meilleure.vis) + ' pages vues), contre ' + txPct(site) + ' pour le site.']);
       var faibles = jugees.filter(function (l) { return l.verdict === 'faible'; }).sort(function (a, b) { return b.vis - a.vis; });
       if (faibles.length) {
         var f0 = faibles[0];
-        out.push(['alerte', f0.nom + ' attire du trafic (' + nombre(f0.vis) + ' visites) mais convertit peu : ' + txPct(f0.taux) + ', moins de la moitié du taux du site. Piste : rendre l\'appel vers l\'app plus visible sur cette page.']);
+        out.push(['alerte', f0.nom + ' attire du trafic (' + nombre(f0.vis) + ' pages vues) mais convertit peu : ' + txPct(f0.taux) + ', moins de la moitié du taux du site. Piste : rendre l\'appel vers l\'app plus visible sur cette page.']);
       }
     }
     if (visitesComparables(d)) {
       lp.lignes.forEach(function (l) {
         if (l.transverse || l.prev === null || Math.max(l.vis, l.prev) < MIN_VISITES || !l.prev) return;
         var v = (l.vis - l.prev) / l.prev;
-        if (v >= 0.3) out.push(['ok', l.nom + ' : visites en hausse de ' + Math.round(v * 100) + ' % (' + nombre(l.prev) + ' → ' + nombre(l.vis) + ').']);
-        if (v <= -0.3) out.push(['alerte', l.nom + ' : visites en baisse de ' + Math.round(-v * 100) + ' % (' + nombre(l.prev) + ' → ' + nombre(l.vis) + ').']);
+        if (v >= 0.3) out.push(['ok', l.nom + ' : pages vues en hausse de ' + Math.round(v * 100) + ' % (' + nombre(l.prev) + ' → ' + nombre(l.vis) + ').']);
+        if (v <= -0.3) out.push(['alerte', l.nom + ' : pages vues en baisse de ' + Math.round(-v * 100) + ' % (' + nombre(l.prev) + ' → ' + nombre(l.vis) + ').']);
       });
     }
     var vAds = Object.keys(d.visites_par_page || {}).filter(function (k) { return k.indexOf(ADS) === 0; })
@@ -518,7 +519,7 @@
     if (vAds >= MIN_VISITES) {
       var vOrg = lp.visitesSite - vAds, cOrg = totalClics(ctT) - cAds;
       var tA = cAds / vAds, tO = vOrg ? cOrg / vOrg : 0;
-      out.push([tA >= tO ? 'ok' : 'alerte', 'Google Ads : ' + txPct(vAds / lp.visitesSite) + ' des visites, taux de clic ' + txPct(tA) + ' contre ' + txPct(tO) + ' hors campagne' + (tA >= tO ? '.' : ' : ce trafic payant convertit moins bien que le trafic naturel.')]);
+      out.push([tA >= tO ? 'ok' : 'alerte', 'Google Ads : ' + txPct(vAds / lp.visitesSite) + ' des pages vues, taux de clic ' + txPct(tA) + ' contre ' + txPct(tO) + ' hors campagne' + (tA >= tO ? '.' : ' : ce trafic payant convertit moins bien que le trafic naturel.')]);
     }
     var fen = tauxFenetre(d);
     if (fen.vues >= MIN_VISITES && !fen.clics) {
@@ -526,7 +527,7 @@
     }
     var emails = total(d.evenements, 'Email_Capture');
     if (lp.visitesSite >= 200 && !emails) {
-      out.push(['alerte', 'Aucune inscription au rappel par email sur la période, pour ' + nombre(lp.visitesSite) + ' visites.']);
+      out.push(['alerte', 'Aucune inscription au rappel par email sur la période, pour ' + nombre(lp.visitesSite) + ' pages vues.']);
     }
     var RANG = { alerte: 0, ok: 1, info: 2 };
     return out.map(function (c, i) { return [c, i]; })
@@ -584,10 +585,12 @@
   function jjmm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
   function jjmmaaaa(iso) { return jjmm(iso) + '/' + iso.slice(0, 4); }
 
-  /* Une case vide n'a qu'une forme : « 0 » en gris pour un compteur à
-   * zéro, « — » quand la mesure n'a pas de sens (pas de lien App Store
-   * sur la page, pas de comparaison possible). */
-  function n0(v) { return nombre(v || 0); }
+  /* Une case vide n'a qu'une forme dans les tableaux : « — », qu'il
+   * s'agisse d'un compteur à zéro ou d'une mesure sans objet (pas de
+   * lien App Store sur la page, pas de comparaison possible). Un taux
+   * dont le numérateur est nul s'affiche de même. */
+  function n0(v) { return v ? nombre(v) : '—'; }
+  function pct0(a, b) { return a ? pct(a, b) : '—'; }
   function cls0(v) { return 'num' + (v ? '' : ' zero'); }
 
   /* Sur mobile, chaque ligne devient une carte : chaque cellule porte
@@ -606,6 +609,7 @@
     c.appendChild(v); c.appendChild(n);
     if (e && e.t !== '—') { var x = document.createElement('div'); x.className = 'evol ' + e.c; x.textContent = e.t; c.appendChild(x); }
     parent.appendChild(c);
+    return c;
   }
 
   /* Libellés lisibles des emplacements de liens App Store. Le jeton
@@ -621,7 +625,7 @@
     nav: 'Barre de navigation', footer: 'Pied de page'
   };
   var NOM_EVT = {
-    Page_Vue: 'Visites', AppStore_Click: 'Clics App Store', Quittance_CTA_Hero: 'Clics « Créer ma quittance »',
+    Page_Vue: 'Pages vues', Visite: 'Visites (une par onglet)', AppStore_Click: 'Clics App Store', Quittance_CTA_Hero: 'Clics « Créer ma quittance »',
     Quittance_Generee: 'Quittances PDF', Quittance_Modal_Vue: 'Fenêtre quittance affichée',
     Calculatrice_Resultat: 'Calculs de rendement', Home_MiniCalc: 'Mini-calculs de l\'accueil',
     Email_Capture: 'Inscriptions au rappel email'
@@ -633,7 +637,7 @@
     t += P ? 'Les évolutions (+ / −) comparent aux ' + P.periode.jours + ' jours précédents, du ' + jjmmaaaa(P.periode.debut) + ' au ' + jjmmaaaa(P.periode.fin) + ', et ne s\'affichent qu\'à partir de ' + MIN_EVOL + ' de volume.'
            : 'Pas de comparaison au-delà de 90 jours.';
     if (d.debut_visites && d.debut_visites > d.periode.debut) {
-      t += ' Visites mesurées depuis le ' + jjmm(d.debut_visites) + ' seulement : leur volume est partiel, et les taux de clic ne comptent que les clics de ces mêmes jours.';
+      t += ' Pages vues mesurées depuis le ' + jjmm(d.debut_visites) + ' seulement : leur volume est partiel, et les taux de clic ne comptent que les clics de ces mêmes jours.';
     }
     $('periode').textContent = t;
   }
@@ -643,9 +647,20 @@
     var lp = lignesPages(d);
     var clics = total(d.evenements, 'AppStore_Click'), pdf = total(d.evenements, 'Quittance_Generee');
     var c0 = $('cartes-ensemble'); c0.innerHTML = '';
-    carte(c0, nombre(lp.visitesSite), 'Visites', evol(lp.visitesSite, aPrec ? total(P.evenements, 'Page_Vue') : 0, visitesComparables(d)));
+    // Visites : compteur plus récent que les pages vues. Tant qu'il ne
+    // couvre pas toute la période, la carte le dit au lieu de comparer.
+    var vis = total(d.evenements, 'Visite'), vpj = d.evenements.Visite ? d.evenements.Visite.par_jour : {};
+    var debutVis = Object.keys(vpj).sort().filter(function (j) { return vpj[j] > 0; })[0];
+    var cv = carte(c0, vis ? nombre(vis) : '—', 'Visites (une par onglet)',
+      debutVis && debutVis > d.periode.debut ? null : evol(vis, aPrec ? total(P.evenements, 'Visite') : 0, aPrec && !!total(P.evenements, 'Visite')));
+    if (!vis || debutVis > d.periode.debut) {
+      var nv = document.createElement('div'); nv.className = 'evol';
+      nv.textContent = vis ? 'comptées depuis le ' + jjmm(debutVis) : 'mesure en cours de démarrage';
+      cv.appendChild(nv);
+    }
+    carte(c0, nombre(lp.visitesSite), 'Pages vues', evol(lp.visitesSite, aPrec ? total(P.evenements, 'Page_Vue') : 0, visitesComparables(d)));
     carte(c0, nombre(clics), 'Clics App Store', evol(clics, aPrec ? total(P.evenements, 'AppStore_Click') : 0, aPrec));
-    carte(c0, lp.visitesSite ? txPct(lp.tauxSite) : '—', 'Taux de clic (clics ÷ visites)', null);
+    carte(c0, lp.visitesSite ? txPct(lp.tauxSite) : '—', 'Taux de clic (clics ÷ pages vues)', null);
     carte(c0, nombre(pdf), 'Quittances PDF', evol(pdf, aPrec ? total(P.evenements, 'Quittance_Generee') : 0, aPrec));
 
     var ul = $('constats'); ul.innerHTML = '';
@@ -664,37 +679,37 @@
     if (depuis && depuis > d.periode.debut) {
       vj = Object.keys(vj).filter(function (j) { return j >= depuis; })
         .reduce(function (o, j) { o[j] = vj[j]; return o; }, {});
-      $('titre-visites').textContent = 'Visites (mesurées depuis le ' + jjmm(depuis) + ')';
+      $('titre-visites').textContent = 'Pages vues (mesurées depuis le ' + jjmm(depuis) + ')';
     } else {
-      $('titre-visites').textContent = 'Visites';
+      $('titre-visites').textContent = 'Pages vues';
     }
-    graphe('graphe-visites', vj, 'Visites');
+    graphe('graphe-visites', vj, 'Pages vues');
     graphe('graphe-clics', d.evenements.AppStore_Click ? d.evenements.AppStore_Click.par_jour : {}, 'Clics');
   }
 
   /* Tableau par page : une ligne par page, dépliable sur ses
    * emplacements de liens App Store quand elle en a plusieurs, ou
-   * quand une partie de ses visites vient de Google Ads. */
+   * quand une partie de ses pages vues vient de Google Ads. */
   function rendrePages(d) {
     var aPrec = !!d.precedent, comparable = visitesComparables(d);
     var lp = lignesPages(d), ctT = clicsPourTaux(d);
     var defs = LIGNES_PAGES.concat([['Navigation et pied de page (toutes pages)', [], ['nav', 'footer']]]);
     var t = $('tbl-pages'); t.innerHTML = '';
-    var titres = ['Page', 'Visites', 'Clics App Store', 'Taux de clic'];
-    if (comparable) titres.push('Évolution des visites');
+    var titres = ['Page', 'Pages vues', 'Clics App Store', 'Taux de clic'];
+    if (comparable) titres.push('Évolution des pages vues');
     titres.push('Verdict');
     var tb = entete(t, titres);
-    var VERD = { ok: '✓ au-dessus du site', moyen: '≈ dans la moyenne', faible: '! à améliorer', peu: 'peu de visites' };
+    var VERD = { ok: '✓ au-dessus du site', moyen: '≈ dans la moyenne', faible: '! à améliorer', peu: 'peu de pages vues' };
     lp.lignes.forEach(function (l, i) {
       var cts = defs[i][2];
       var sous = [];
-      if (l.ads) sous.push(['dont visites Google Ads', n0(l.ads), '', '']);
+      if (l.ads) sous.push(['dont pages vues Google Ads', n0(l.ads), '', '']);
       if (cts.length > 1) {
         var somme = clicsDe(ctT, cts);
         cts.forEach(function (ct) {
           var c = clic(ctT, ct), n = c.org + c.ads;
           sous.push([NOM_CT[ct] || ct, '', n0(n) + (c.ads ? ' (dont ' + nombre(c.ads) + ' Ads)' : ''),
-                     n && (somme.org + somme.ads) ? pct(n, somme.org + somme.ads) + ' des clics de la page' : '', ct]);
+                     n ? pct(n, somme.org + somme.ads) + ' des clics de la page' : '', ct]);
         });
       }
       var tr = document.createElement('tr');
@@ -705,9 +720,9 @@
         td.appendChild(b);
       } else td.textContent = l.nom;
       tr.appendChild(td);
-      cellule(tr, l.vis ? nombre(l.vis) : '0', cls0(l.vis));
+      cellule(tr, n0(l.vis), cls0(l.vis));
       cellule(tr, cts.length ? n0(l.clics) : '—', cts.length ? cls0(l.clics) : 'num');
-      cellule(tr, l.taux === null ? '—' : txPct(l.taux), 'num');
+      cellule(tr, !l.taux ? '—' : txPct(l.taux), 'num');
       if (comparable) { var e = l.prev === null ? { t: '—', c: '' } : evol(l.vis, l.prev, aPrec); cellule(tr, e.t, 'num ' + e.c); }
       cellule(tr, l.verdict ? VERD[l.verdict] : '—', 'num' + (l.verdict === 'ok' ? ' hausse' : l.verdict === 'faible' ? ' baisse' : ''));
       tb.appendChild(tr);
@@ -740,7 +755,7 @@
       cellule(tr, l[0], 'etape');
       cellule(tr, n0(l[1]), cls0(l[1]));
       cellule(tr, l[2] === null ? '—' : n0(l[2]), l[2] === null ? 'num' : cls0(l[2]));
-      cellule(tr, l[2] === null ? '—' : pct(l[2], l[1]), 'num');
+      cellule(tr, l[2] === null ? '—' : pct0(l[2], l[1]), 'num');
       tbfa.appendChild(tr);
     });
     [ 'tbl-parcours-quittance', 'tbl-parcours-calc', 'tbl-fenetre-appareil' ].forEach(function (id) { etiqueter($(id)); });
@@ -756,7 +771,7 @@
       var tr = document.createElement('tr'), v = d.evenements[n].total;
       cellule(tr, nomEvt(n), 'etape');
       cellule(tr, n0(v), cls0(v));
-      var e = n === 'Page_Vue' && !visitesComparables(d) ? { t: '—', c: '' } : evol(v, total(P && P.evenements, n), aPrec);
+      var e = (n === 'Page_Vue' && !visitesComparables(d)) || (n === 'Visite' && !total(P && P.evenements, n)) ? { t: '—', c: '' } : evol(v, total(P && P.evenements, n), aPrec);
       cellule(tr, e.t, 'num ' + e.c);
       tbc.appendChild(tr);
     });
@@ -828,7 +843,7 @@
     constats(d).forEach(function (c) { L.push(ligne([c[0], c[1]])); });
     L.push('');
     L.push(ligne(['Par page']));
-    L.push(ligne(['Page', 'Visites', 'dont Google Ads', 'Clics App Store', 'Taux de clic', 'Visites période préc.']));
+    L.push(ligne(['Page', 'Pages vues', 'dont Google Ads', 'Clics App Store', 'Taux de clic', 'Pages vues période préc.']));
     lignesPages(d).lignes.forEach(function (l) {
       L.push(ligne([l.nom, l.vis, l.ads === null ? '' : l.ads, l.clics, l.taux === null ? '' : txPct(l.taux), l.prev === null || !aPrec ? '' : l.prev]));
     });

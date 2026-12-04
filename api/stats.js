@@ -21,6 +21,7 @@ const EVENEMENTS = [
   'Email_Capture',
   'Home_MiniCalc',
   'Page_Vue',
+  'Visite',
 ];
 
 const JOURS_MAX = 365;

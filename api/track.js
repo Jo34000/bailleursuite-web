@@ -26,8 +26,11 @@ const EVENEMENTS = new Set([
   'AppStore_Click',
   'Email_Capture',
   'Home_MiniCalc',
-  // Visite d'une page : jeton de page seul, voir _pages.js.
+  // Page affichée : jeton de page seul, voir _pages.js.
   'Page_Vue',
+  // Visite : la première page d'un onglet. Le navigateur retient dans
+  // sessionStorage qu'elle a été comptée ; rien d'autre n'est envoyé.
+  'Visite',
 ]);
 
 // Appareil pour les affichages de la fenêtre quittance (l'action

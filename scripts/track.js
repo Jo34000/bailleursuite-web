@@ -92,6 +92,16 @@
     var page = jetonPage(location.pathname);
     if (!page) return;
     window.track('Page_Vue', { page: window.__bsAds ? 'ads_' + page : page });
+    /* Visite : une par onglet, à la première page ouverte. sessionStorage
+     * ne garde qu'un drapeau, effacé à la fermeture de l'onglet ; aucun
+     * identifiant ne part avec l'événement. Stockage indisponible : on
+     * ne compte pas, plutôt que de compter chaque page. */
+    try {
+      if (!sessionStorage.getItem('bs_visite')) {
+        sessionStorage.setItem('bs_visite', '1');
+        window.track('Visite');
+      }
+    } catch (e) { /* navigation privée stricte : pas de visite comptée */ }
   }
 
   /* Les scripts différés s'exécutent alors que readyState vaut déjà
