@@ -101,6 +101,51 @@
            transform: translate(-50%, -100%); opacity: 0; transition: opacity .1s; }
   .bulle.visible { opacity: 1; }
   .legende { font-size: .75rem; color: var(--ink-light); margin: 10px 0 0; line-height: 1.6; }
+  .periode { font-size: .86rem; color: var(--ink-light); line-height: 1.6; margin: -8px 0 28px; }
+  .cartes-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+  .constats { margin-bottom: 12px; }
+  h4 { font-size: .85rem; font-weight: 600; color: var(--ink-light); margin: 16px 0 8px; }
+  /* Ligne dépliable du tableau par page. */
+  .deplier { font: inherit; color: inherit; background: none; border: 0; padding: 0;
+             cursor: pointer; text-align: left; display: inline-flex; gap: 6px; align-items: baseline; }
+  .deplier::after { content: '▸'; color: var(--mint, #2D6A4F); font-size: .8em; }
+  .deplier[aria-expanded="true"]::after { content: '▾'; }
+  .deplier:focus-visible { outline: 2px solid var(--mint, #2D6A4F); outline-offset: 2px; border-radius: 4px; }
+  tr.sous td { background: #FAF8F3; font-size: .82rem; color: #4A4A44; }
+  tr.sous td.etape { padding-left: 30px; }
+  .detail { margin-top: 8px; }
+  .detail > summary { cursor: pointer; font-size: .74rem; text-transform: uppercase; letter-spacing: .12em;
+                      color: var(--mint, #2D6A4F); font-weight: 700; padding: 10px 0; }
+  .detail > section { margin: 8px 0 28px; }
+  @media (max-width: 700px) {
+    .cartes-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .carte { padding: 14px 16px; }
+    .carte .valeur { font-size: 1.5rem; }
+    /* Tableaux en cartes : une ligne = une carte, chaque valeur précédée
+       du titre de sa colonne. Plus de défilement horizontal. */
+    .cartes-mobile { background: transparent; border: 0; overflow: visible; }
+    .cartes-mobile table, .cartes-mobile tbody, .cartes-mobile tr, .cartes-mobile td { display: block; width: auto; }
+    .cartes-mobile thead { display: none; }
+    .cartes-mobile tbody tr { background: #fff; border: 1px solid var(--line, rgba(28,26,20,.1));
+                              border-radius: var(--r-md, 14px); padding: 10px 14px; margin-bottom: 8px; }
+    .cartes-mobile tbody tr + tr td { border-top: 0; }
+    .cartes-mobile td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0;
+                        white-space: normal; text-align: right; }
+    .cartes-mobile td::before { content: attr(data-label); color: var(--ink-light); font-size: .78rem;
+                                text-align: left; flex-shrink: 0; }
+    .cartes-mobile td:first-child { font-weight: 600; text-align: left; padding-bottom: 6px; }
+    .cartes-mobile td:first-child::before { content: none; }
+    .cartes-mobile td:empty { display: none; }
+    /* Sous-lignes : une ligne compacte, nom à gauche, valeurs à droite. */
+    .cartes-mobile tr.sous { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+                             margin: -4px 0 8px 16px; padding: 8px 14px; background: #FAF8F3; }
+    .cartes-mobile tr.sous td { background: transparent; padding: 0; display: block; }
+    .cartes-mobile tr.sous td::before { content: none; }
+    .cartes-mobile tr.sous td.etape { flex: 1 1 100%; padding: 0; font-weight: 500; }
+    .cartes-mobile tr.sous td + td { font-size: .78rem; }
+    .constat { flex-direction: column; gap: 6px; }
+    .etat { align-self: flex-start; }
+  }
   [hidden] { display: none !important; }
 </style>
 
@@ -126,106 +171,72 @@
   <div class="message info" id="info" hidden></div>
 
   <div id="resultats" hidden>
-    <section>
-      <h2>Vue d'ensemble</h2>
-      <div class="cartes" id="cartes-ensemble"></div>
-      <p class="legende" id="comparaison-ensemble"></p>
-    </section>
+    <p class="periode" id="periode"></p>
 
     <section>
-      <h2>Ce qui fonctionne, ce qui coince</h2>
+      <h2>L'essentiel</h2>
+      <div class="cartes cartes-4" id="cartes-ensemble"></div>
       <ul class="constats" id="constats"></ul>
-      <p class="legende">Constats calculés automatiquement à partir des compteurs.
-        Une page n'est jugée qu'au-delà de 30 visites sur la période ; son taux
-        de clic est comparé à celui de l'ensemble du site.</p>
-    </section>
-
-    <section>
-      <h2>Évolution jour par jour</h2>
       <div class="graphes">
-        <div class="graphe" id="graphe-visites"><h3>Visites</h3></div>
+        <div class="graphe" id="graphe-visites"><h3 id="titre-visites">Visites</h3></div>
         <div class="graphe" id="graphe-clics"><h3>Clics App Store</h3></div>
       </div>
-      <p class="legende">Le détail chiffré de chaque jour est dans le tableau « Détail par jour », plus bas.</p>
+      <p class="legende">Constats calculés à partir des compteurs : une page n'est
+        jugée qu'au-delà de 30 visites, et son taux de clic est comparé à celui
+        du site. Les compteurs n'ont ni identifiant ni session : les taux sont
+        des ordres de grandeur.</p>
     </section>
 
     <section>
       <h2>Par page</h2>
-      <div class="tableau"><table id="tbl-pages"></table></div>
-      <p class="legende">Taux = clics App Store posés sur la page ÷ visites de la page.
-        Les clics de la barre de navigation et du pied de page ne sont pas
-        rattachés à une page : ils ont leur propre ligne. Verdict : ✓ au moins
-        le taux du site · ≈ entre la moitié et le taux du site · ! moins de la
-        moitié · « peu de données » sous 30 visites.</p>
+      <div class="tableau cartes-mobile"><table id="tbl-pages"></table></div>
+      <p class="legende">Taux de clic = clics App Store posés sur la page ÷ visites
+        de la page. Touchez le nom d'une page pour voir le détail de ses liens
+        vers l'App Store et ses visites venues de Google Ads. Verdict : ✓ au
+        moins le taux du site · ≈ entre la moitié et le taux du site · ! moins
+        de la moitié.</p>
     </section>
 
     <section>
-      <h2>Conversion</h2>
-      <p class="legende" id="comparaison" style="margin:0 0 6px"></p>
+      <h2>Parcours</h2>
+      <h3>Quittance</h3>
+      <div class="tableau cartes-mobile"><table id="tbl-parcours-quittance"></table></div>
+      <h4>Fenêtre après téléchargement, selon l'appareil</h4>
+      <div class="tableau cartes-mobile"><table id="tbl-fenetre-appareil"></table></div>
+      <p class="legende">La fenêtre propose un badge App Store sur iPhone, iPad et
+        Mac, un QR code sur les autres ordinateurs, et sur Android la seule
+        mention « Disponible sur iPhone, iPad et Mac ».</p>
 
-      <h3>Fenêtre après téléchargement (quittance)</h3>
-      <div class="cartes" id="cartes-fenetre"></div>
-      <p class="legende">Taux = clics App Store depuis la fenêtre (badge
-        quittance_modal et QR quittance_modal_qr, Google Ads compris) ÷
-        affichages de la fenêtre.</p>
-      <div class="tableau" style="margin-top:12px"><table id="tbl-fenetre-appareil"></table></div>
-      <p class="legende">La fenêtre propose une action selon l'appareil : badge App
-        Store sur iPhone, iPad et Mac ; QR code sur les autres ordinateurs ;
-        sur Android, seulement la mention « Disponible sur iPhone, iPad et
-        Mac » (pas d'action possible). Taux = clics ÷ affichages.</p>
-
-      <h3>Page Loi de finances : liens vers l'app</h3>
-      <div class="cartes" id="cartes-loi"></div>
-      <p class="legende">Clics App Store de chaque lien de la page /loi-de-finances-bailleurs
-        (Google Ads compris), et taux = clics ÷ visites de la page sur les jours mesurés.</p>
-
-      <h3>Parcours quittance</h3>
-      <div class="tableau"><table id="tbl-parcours-quittance"></table></div>
-
-      <h3>Parcours calculatrice</h3>
-      <div class="tableau"><table id="tbl-parcours-calc"></table></div>
-
-      <h3>Clics App Store par famille d'emplacements</h3>
-      <div class="tableau"><table id="tbl-familles"></table></div>
-      <p class="legende">Organique : visites hors campagne. Google Ads :
-        visites arrivées avec utm_source=google (jeton ct préfixé ads_).
-        Les compteurs n'ont ni identifiant ni session : un même visiteur
-        peut compter plusieurs fois, les taux sont des ordres de grandeur.</p>
+      <h3>Calculatrice</h3>
+      <div class="tableau cartes-mobile"><table id="tbl-parcours-calc"></table></div>
     </section>
 
-    <section>
-      <h2>Totaux sur la période</h2>
-      <div class="cartes" id="cartes"></div>
-    </section>
-
-    <section>
-      <h2>Clics App Store par emplacement</h2>
-      <div class="tableau"><table id="tbl-ct">
-        <thead><tr><th>Emplacement</th><th class="num">Organique</th><th class="num">Google Ads</th><th class="num">Total</th><th class="num">Part</th><th class="num" id="th-ct-prec">vs période préc.</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-    </section>
-
-    <section>
-      <h2>Détail par jour</h2>
-      <div class="tableau tableau-haut"><table id="tbl-jours">
-        <thead><tr><th>Jour</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="legende" id="legende"></p>
-    </section>
-
-    <section>
-      <h2>Exporter</h2>
-      <div class="barre">
-        <button type="button" id="csv">Télécharger le CSV</button>
-        <button type="button" id="copier" class="secondaire">Copier le résumé</button>
-      </div>
-      <p class="legende">Le CSV reprend les trois tableaux, séparateur
-        point-virgule et encodage UTF-8 avec BOM — il s'ouvre directement
-        dans Excel et Numbers sans réglage. Le résumé est un bloc de texte
-        court, à coller dans un message.</p>
-    </section>
+    <details class="detail">
+      <summary>Détail : compteurs bruts, jour par jour, export</summary>
+      <section>
+        <h3>Compteurs bruts</h3>
+        <div class="tableau cartes-mobile"><table id="tbl-compteurs"></table></div>
+      </section>
+      <section>
+        <h3>Jour par jour</h3>
+        <div class="tableau tableau-haut"><table id="tbl-jours">
+          <thead><tr><th>Jour</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="legende" id="legende"></p>
+      </section>
+      <section>
+        <h3>Exporter</h3>
+        <div class="barre">
+          <button type="button" id="csv">Télécharger le CSV</button>
+          <button type="button" id="copier" class="secondaire">Copier le résumé</button>
+        </div>
+        <p class="legende">Le CSV reprend tous les tableaux, y compris les clics
+          par emplacement avec leur jeton technique ; séparateur point-virgule et
+          encodage UTF-8 avec BOM, il s'ouvre directement dans Excel et Numbers.
+          Le résumé est un bloc de texte court, à coller dans un message.</p>
+      </section>
+    </details>
   </div>
 </div>
 
@@ -297,12 +308,16 @@
   function pct(a, b) { return b ? (a / b * 100).toFixed(1).replace('.', ',') + ' %' : '—'; }
   /* Évolution à durée égale. Sans période précédente (plus de 90 jours),
    * ou sans rien des deux côtés, on n'affiche rien plutôt qu'un 0 %. */
+  /* Sous MIN_EVOL de part et d'autre, une évolution ne dit rien
+   * (« +1900 % » pour 1 → 20) : on ne l'affiche pas. */
+  var MIN_EVOL = 20;
   function evol(cur, prev, aPrec) {
-    if (!aPrec || (!cur && !prev)) return { t: '—', c: '' };
+    if (!aPrec || Math.max(cur || 0, prev || 0) < MIN_EVOL) return { t: '—', c: '' };
     if (!prev) return { t: 'nouveau', c: 'hausse' };
     var v = (cur - prev) / prev * 100;
-    var t = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(0) + ' %';
-    return { t: t, c: v > 0 ? 'hausse' : v < 0 ? 'baisse' : '' };
+    var a = Math.round(Math.abs(v));
+    var t = (a && v > 0 ? '+' : a && v < 0 ? '−' : '') + a + ' %';
+    return { t: t, c: a && v > 0 ? 'hausse' : a && v < 0 ? 'baisse' : '' };
   }
   function ctConnus(d) {
     if (d.ct_connus) return d.ct_connus.slice();
@@ -395,11 +410,11 @@
   }
   function tableParcours(id, lignes, aPrec) {
     var t = $(id); t.innerHTML = '';
-    var tb = entete(t, ['Étape', 'Volume', 'Taux', LIB_PREC]);
+    var tb = entete(t, ['Étape', 'Volume', 'Taux', 'Évolution']);
     lignes.forEach(function (l) {
       var tr = document.createElement('tr');
       cellule(tr, l[0], 'etape');
-      cellule(tr, nombre(l[1]), 'num' + (l[1] ? '' : ' zero'));
+      cellule(tr, nombre(l[1] || 0), 'num' + (l[1] ? '' : ' zero'));
       cellule(tr, l[3] + (l[3] !== '—' ? ' ' + l[4] : ''), 'num');
       var e = evol(l[1], l[2], aPrec); cellule(tr, e.t, 'num ' + e.c);
       tb.appendChild(tr);
@@ -464,12 +479,15 @@
   }
   function txPct(x) { return x === null || x === undefined ? '—' : (x * 100).toFixed(1).replace('.', ',') + ' %'; }
 
-  /* ── Constats ───────────────────────────────────────────────── */
+  /* ── Constats ───────────────────────────────────────────────────
+   * Quatre au plus, les points à regarder d'abord : au-delà, la liste
+   * redit ce que les tableaux montrent déjà. */
+  var MAX_CONSTATS = 4;
   function constats(d) {
-    var out = [], aPrec = !!d.precedent;
+    var out = [];
     var lp = lignesPages(d), site = lp.tauxSite;
     if (!lp.visitesSite) {
-      out.push(['info', 'Pas encore de visites enregistrées : la mesure des visites par page démarre avec cette version du tableau de bord. Les taux de clic par page et les constats apparaîtront après quelques jours de trafic.']);
+      out.push(['info', 'Pas encore de visites enregistrées : les taux de clic par page et les constats apparaîtront après quelques jours de trafic.']);
     }
     var jugees = lp.lignes.filter(function (l) { return !l.transverse && l.verdict && l.verdict !== 'peu'; });
     if (lp.visitesSite && !jugees.length) {
@@ -483,9 +501,6 @@
         var f0 = faibles[0];
         out.push(['alerte', f0.nom + ' attire du trafic (' + nombre(f0.vis) + ' visites) mais convertit peu : ' + txPct(f0.taux) + ', moins de la moitié du taux du site. Piste : rendre l\'appel vers l\'app plus visible sur cette page.']);
       }
-    }
-    if (d.debut_visites && d.debut_visites > d.periode.debut) {
-      out.push(['info', 'Visites mesurées depuis le ' + d.debut_visites.slice(8, 10) + '/' + d.debut_visites.slice(5, 7) + ' seulement : la période n\'est pas complète. Les taux de clic ne comptent que les clics de ces mêmes jours ; les volumes, eux, sont partiels.']);
     }
     if (visitesComparables(d)) {
       lp.lignes.forEach(function (l) {
@@ -503,22 +518,20 @@
     if (vAds >= MIN_VISITES) {
       var vOrg = lp.visitesSite - vAds, cOrg = totalClics(ctT) - cAds;
       var tA = cAds / vAds, tO = vOrg ? cOrg / vOrg : 0;
-      out.push([tA >= tO ? 'ok' : 'alerte', 'Google Ads : ' + txPct(vAds / lp.visitesSite) + ' des visites, taux de clic ' + txPct(tA) + ' contre ' + txPct(tO) + ' en organique' + (tA >= tO ? '.' : ' : ce trafic payant convertit moins bien que le trafic naturel.')]);
-    }
-    var pdf = total(d.evenements, 'Quittance_Generee');
-    if (pdf >= MIN_VISITES) {
-      var cq = clicsDe(d.appstore_par_ct, ['quittance', 'quittance_qr', 'quittance_modal', 'quittance_modal_qr']);
-      out.push(['info', 'Quittance : ' + nombre(pdf) + ' PDF téléchargés, ' + nombre(cq.org + cq.ads) + ' clics App Store depuis la page, soit ' + pct(cq.org + cq.ads, pdf) + ' des téléchargements.']);
+      out.push([tA >= tO ? 'ok' : 'alerte', 'Google Ads : ' + txPct(vAds / lp.visitesSite) + ' des visites, taux de clic ' + txPct(tA) + ' contre ' + txPct(tO) + ' hors campagne' + (tA >= tO ? '.' : ' : ce trafic payant convertit moins bien que le trafic naturel.')]);
     }
     var fen = tauxFenetre(d);
-    if (fen.vues >= MIN_VISITES) {
-      out.push([fen.clics ? 'info' : 'alerte', 'Fenêtre après téléchargement : ' + nombre(fen.vues) + ' affichages, ' + nombre(fen.clics) + ' clics (' + fen.taux + ').']);
+    if (fen.vues >= MIN_VISITES && !fen.clics) {
+      out.push(['alerte', 'Fenêtre après téléchargement : ' + nombre(fen.vues) + ' affichages, aucun clic vers l\'App Store.']);
     }
     var emails = total(d.evenements, 'Email_Capture');
     if (lp.visitesSite >= 200 && !emails) {
       out.push(['alerte', 'Aucune inscription au rappel par email sur la période, pour ' + nombre(lp.visitesSite) + ' visites.']);
     }
-    return out;
+    var RANG = { alerte: 0, ok: 1, info: 2 };
+    return out.map(function (c, i) { return [c, i]; })
+      .sort(function (a, b) { return RANG[a[0][0]] - RANG[b[0][0]] || a[1] - b[1]; })
+      .slice(0, MAX_CONSTATS).map(function (x) { return x[0]; });
   }
 
   /* ── Graphiques (une série chacun, colonnes, survol) ────────── */
@@ -527,7 +540,7 @@
     [].slice.call(boite.querySelectorAll('svg, .bulle')).forEach(function (n) { n.remove(); });
     var jours = Object.keys(parJour), vals = jours.map(function (j) { return parJour[j] || 0; });
     var max = Math.max.apply(null, vals.concat([1]));
-    var W = 600, H = 150, G = 34, B = 20, larg = (W - G) / jours.length, NS = 'http://www.w3.org/2000/svg';
+    var W = 600, H = 150, G = 34, B = 20, larg = (W - G) / Math.max(1, jours.length), NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('role', 'img');
@@ -567,30 +580,73 @@
     boite.appendChild(svg);
   }
 
-  function rendreEnsemble(d) {
+  /* ── Rendu ──────────────────────────────────────────────────── */
+  function jjmm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  function jjmmaaaa(iso) { return jjmm(iso) + '/' + iso.slice(0, 4); }
+
+  /* Une case vide n'a qu'une forme : « 0 » en gris pour un compteur à
+   * zéro, « — » quand la mesure n'a pas de sens (pas de lien App Store
+   * sur la page, pas de comparaison possible). */
+  function n0(v) { return nombre(v || 0); }
+  function cls0(v) { return 'num' + (v ? '' : ' zero'); }
+
+  /* Sur mobile, chaque ligne devient une carte : chaque cellule porte
+   * le titre de sa colonne, affiché devant la valeur. */
+  function etiqueter(table) {
+    var titres = [].map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent; });
+    [].forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
+      [].forEach.call(tr.children, function (td, i) { if (titres[i]) td.setAttribute('data-label', titres[i]); });
+    });
+  }
+
+  function carte(parent, valeur, nom, e) {
+    var c = document.createElement('div'); c.className = 'carte';
+    var v = document.createElement('div'); v.className = 'valeur'; v.textContent = valeur;
+    var n = document.createElement('div'); n.className = 'nom'; n.textContent = nom;
+    c.appendChild(v); c.appendChild(n);
+    if (e && e.t !== '—') { var x = document.createElement('div'); x.className = 'evol ' + e.c; x.textContent = e.t; c.appendChild(x); }
+    parent.appendChild(c);
+  }
+
+  /* Libellés lisibles des emplacements de liens App Store. Le jeton
+   * technique reste au survol (title=) et dans l'export CSV. */
+  var NOM_CT = {
+    hero: 'Haut de page', cta_final: 'Bloc final — badge', cta_final_qr: 'Bloc final — QR (ordinateur)',
+    tarifs: 'Tarifs', sticky: 'Barre fixe (mobile)',
+    quittance: 'Liens de la page', quittance_qr: 'QR (ordinateur)',
+    quittance_modal: 'Fenêtre après téléchargement — badge', quittance_modal_qr: 'Fenêtre après téléchargement — QR',
+    calculatrice: 'Liens de la page', calculatrice_qr: 'QR (ordinateur)',
+    loi_finances_csg: 'Encadré CSG 18,6 %', loi_finances_lmnp: 'Encadré amortissement LMNP',
+    loi_finances: 'Carte finale — badge', loi_finances_qr: 'Carte finale — QR (ordinateur)',
+    nav: 'Barre de navigation', footer: 'Pied de page'
+  };
+  var NOM_EVT = {
+    Page_Vue: 'Visites', AppStore_Click: 'Clics App Store', Quittance_CTA_Hero: 'Clics « Créer ma quittance »',
+    Quittance_Generee: 'Quittances PDF', Quittance_Modal_Vue: 'Fenêtre quittance affichée',
+    Calculatrice_Resultat: 'Calculs de rendement', Home_MiniCalc: 'Mini-calculs de l\'accueil',
+    Email_Capture: 'Inscriptions au rappel email'
+  };
+  function nomEvt(n) { return NOM_EVT[n] || n.replace(/_/g, ' '); }
+
+  function rendrePeriode(d) {
+    var P = d.precedent, t = 'Du ' + jjmmaaaa(d.periode.debut) + ' au ' + jjmmaaaa(d.periode.fin) + ' (' + d.periode.jours + ' jours). ';
+    t += P ? 'Les évolutions (+ / −) comparent aux ' + P.periode.jours + ' jours précédents, du ' + jjmmaaaa(P.periode.debut) + ' au ' + jjmmaaaa(P.periode.fin) + ', et ne s\'affichent qu\'à partir de ' + MIN_EVOL + ' de volume.'
+           : 'Pas de comparaison au-delà de 90 jours.';
+    if (d.debut_visites && d.debut_visites > d.periode.debut) {
+      t += ' Visites mesurées depuis le ' + jjmm(d.debut_visites) + ' seulement : leur volume est partiel, et les taux de clic ne comptent que les clics de ces mêmes jours.';
+    }
+    $('periode').textContent = t;
+  }
+
+  function rendreEssentiel(d) {
     var P = d.precedent, aPrec = !!P;
     var lp = lignesPages(d);
-    var clics = total(d.evenements, 'AppStore_Click');
-    var visP = aPrec ? total(P.evenements, 'Page_Vue') : 0, clicsP = aPrec ? total(P.evenements, 'AppStore_Click') : 0;
-    var cartes = [
-      [nombre(lp.visitesSite), 'Visites', evol(lp.visitesSite, visP, visitesComparables(d))],
-      [nombre(clics), 'Clics App Store', evol(clics, clicsP, aPrec)],
-      [lp.visitesSite ? txPct(lp.tauxSite) : '—', 'Taux de clic du site', null],
-      [nombre(total(d.evenements, 'Quittance_Generee')), 'Quittances PDF', evol(total(d.evenements, 'Quittance_Generee'), aPrec ? total(P.evenements, 'Quittance_Generee') : 0, aPrec)],
-      [nombre(total(d.evenements, 'Calculatrice_Resultat')), 'Calculs de rendement', evol(total(d.evenements, 'Calculatrice_Resultat'), aPrec ? total(P.evenements, 'Calculatrice_Resultat') : 0, aPrec)]
-    ];
+    var clics = total(d.evenements, 'AppStore_Click'), pdf = total(d.evenements, 'Quittance_Generee');
     var c0 = $('cartes-ensemble'); c0.innerHTML = '';
-    cartes.forEach(function (x) {
-      var c = document.createElement('div'); c.className = 'carte';
-      var v = document.createElement('div'); v.className = 'valeur'; v.textContent = x[0];
-      var n = document.createElement('div'); n.className = 'nom'; n.textContent = x[1];
-      c.appendChild(v); c.appendChild(n);
-      if (x[2] && x[2].t !== '—') { var e = document.createElement('div'); e.className = 'evol ' + x[2].c; e.textContent = x[2].t + ' ' + LIB_PREC; c.appendChild(e); }
-      c0.appendChild(c);
-    });
-    $('comparaison-ensemble').textContent = aPrec
-      ? 'Période affichée : du ' + jjmmaaaa(d.periode.debut) + ' au ' + jjmmaaaa(d.periode.fin) + ' (' + d.periode.jours + ' jours). Les évolutions (+ / −) la comparent aux ' + P.periode.jours + ' jours précédents, du ' + jjmmaaaa(P.periode.debut) + ' au ' + jjmmaaaa(P.periode.fin) + '.'
-      : 'Période affichée : du ' + jjmmaaaa(d.periode.debut) + ' au ' + jjmmaaaa(d.periode.fin) + ' (' + d.periode.jours + ' jours). Pas de comparaison au-delà de 90 jours.';
+    carte(c0, nombre(lp.visitesSite), 'Visites', evol(lp.visitesSite, aPrec ? total(P.evenements, 'Page_Vue') : 0, visitesComparables(d)));
+    carte(c0, nombre(clics), 'Clics App Store', evol(clics, aPrec ? total(P.evenements, 'AppStore_Click') : 0, aPrec));
+    carte(c0, lp.visitesSite ? txPct(lp.tauxSite) : '—', 'Taux de clic (clics ÷ visites)', null);
+    carte(c0, nombre(pdf), 'Quittances PDF', evol(pdf, aPrec ? total(P.evenements, 'Quittance_Generee') : 0, aPrec));
 
     var ul = $('constats'); ul.innerHTML = '';
     var LIB = { ok: ['etat-ok', '✓ Fonctionne'], alerte: ['etat-alerte', '! À regarder'], info: ['etat-info', 'ⓘ Info'] };
@@ -601,163 +657,119 @@
       li.appendChild(e); li.appendChild(t); ul.appendChild(li);
     });
 
-    var vj = d.evenements.Page_Vue ? d.evenements.Page_Vue.par_jour : {};
+    // Avant la mise en service du compteur de visites, les jours vides
+    // ressembleraient à une chute : le graphique commence au premier
+    // jour mesuré.
+    var vj = d.evenements.Page_Vue ? d.evenements.Page_Vue.par_jour : {}, depuis = d.debut_visites;
+    if (depuis && depuis > d.periode.debut) {
+      vj = Object.keys(vj).filter(function (j) { return j >= depuis; })
+        .reduce(function (o, j) { o[j] = vj[j]; return o; }, {});
+      $('titre-visites').textContent = 'Visites (mesurées depuis le ' + jjmm(depuis) + ')';
+    } else {
+      $('titre-visites').textContent = 'Visites';
+    }
     graphe('graphe-visites', vj, 'Visites');
     graphe('graphe-clics', d.evenements.AppStore_Click ? d.evenements.AppStore_Click.par_jour : {}, 'Clics');
-
-    var t = $('tbl-pages'); t.innerHTML = '';
-    var tb = entete(t, ['Page', 'Visites', 'dont Google Ads', 'Clics App Store', 'Taux de clic', 'Visites ' + LIB_PREC, 'Verdict']);
-    var VERD = { ok: '✓ au-dessus du site', moyen: '≈ dans la moyenne', faible: '! à améliorer', peu: 'peu de données' };
-    lp.lignes.forEach(function (l) {
-      var tr = document.createElement('tr');
-      cellule(tr, l.nom, 'etape');
-      cellule(tr, l.vis ? nombre(l.vis) : '·', 'num' + (l.vis ? '' : ' zero'));
-      cellule(tr, l.ads === null ? '—' : l.ads ? nombre(l.ads) : '·', 'num' + (l.ads ? '' : ' zero'));
-      cellule(tr, l.clics ? nombre(l.clics) : '·', 'num' + (l.clics ? '' : ' zero'));
-      cellule(tr, l.taux === null ? '—' : txPct(l.taux), 'num');
-      var e = l.prev === null ? { t: '—', c: '' } : evol(l.vis, l.prev, aPrec); cellule(tr, e.t, 'num ' + e.c);
-      cellule(tr, l.verdict ? VERD[l.verdict] : '—', 'num' + (l.verdict === 'ok' ? ' hausse' : l.verdict === 'faible' ? ' baisse' : ''));
-      tb.appendChild(tr);
-    });
   }
 
-  /* Libellé des comparaisons : les dates de la période comparée, en
-   * clair, plutôt qu'un « période précédente » qu'il fallait deviner. */
-  var LIB_PREC = 'vs période préc.';
-  function jjmm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
-  function jjmmaaaa(iso) { return jjmm(iso) + '/' + iso.slice(0, 4); }
-
-  // Dernier jeu de données rendu : l'export travaille dessus plutôt que
-  // de relire le DOM, ce qui garderait les nombres déjà mis en forme.
-  var dernier = null;
-
-  function rendre(d) {
-    dernier = d;
-    LIB_PREC = d.precedent
-      ? 'vs ' + jjmm(d.precedent.periode.debut) + ' → ' + jjmm(d.precedent.periode.fin)
-      : 'vs période préc.';
-    $('th-ct-prec').textContent = LIB_PREC;
-    rendreEnsemble(d);
-    var P = d.precedent, aPrec = !!P;
-    $('comparaison').textContent = aPrec
-      ? 'Évolutions : comparaison avec les ' + P.periode.jours + ' jours précédents, du ' + jjmmaaaa(P.periode.debut) + ' au ' + jjmmaaaa(P.periode.fin) + '.'
-      : 'Pas de comparaison au-delà de 90 jours.';
-
-    // Fenêtre après téléchargement
-    var f = tauxFenetre(d), fp = aPrec ? tauxFenetre({ evenements: P.evenements, appstore_par_ct: P.appstore_par_ct }) : null;
-    var cf = $('cartes-fenetre');
-    cf.innerHTML = '';
-    [[nombre(f.vues), 'Affichages', fp && evol(f.vues, fp.vues, true)],
-     [nombre(f.clics), 'Clics App Store', fp && evol(f.clics, fp.clics, true)],
-     [f.taux, 'Taux de clic', null]].forEach(function (x) {
-      var c = document.createElement('div'); c.className = 'carte';
-      var v = document.createElement('div'); v.className = 'valeur'; v.textContent = x[0];
-      var n = document.createElement('div'); n.className = 'nom'; n.textContent = x[1];
-      c.appendChild(v); c.appendChild(n);
-      if (x[2] && x[2].t !== '—') {
-        var e = document.createElement('div'); e.className = 'evol ' + x[2].c;
-        e.textContent = x[2].t + ' ' + LIB_PREC; c.appendChild(e);
+  /* Tableau par page : une ligne par page, dépliable sur ses
+   * emplacements de liens App Store quand elle en a plusieurs, ou
+   * quand une partie de ses visites vient de Google Ads. */
+  function rendrePages(d) {
+    var aPrec = !!d.precedent, comparable = visitesComparables(d);
+    var lp = lignesPages(d), ctT = clicsPourTaux(d);
+    var defs = LIGNES_PAGES.concat([['Navigation et pied de page (toutes pages)', [], ['nav', 'footer']]]);
+    var t = $('tbl-pages'); t.innerHTML = '';
+    var titres = ['Page', 'Visites', 'Clics App Store', 'Taux de clic'];
+    if (comparable) titres.push('Évolution des visites');
+    titres.push('Verdict');
+    var tb = entete(t, titres);
+    var VERD = { ok: '✓ au-dessus du site', moyen: '≈ dans la moyenne', faible: '! à améliorer', peu: 'peu de visites' };
+    lp.lignes.forEach(function (l, i) {
+      var cts = defs[i][2];
+      var sous = [];
+      if (l.ads) sous.push(['dont visites Google Ads', n0(l.ads), '', '']);
+      if (cts.length > 1) {
+        var somme = clicsDe(ctT, cts);
+        cts.forEach(function (ct) {
+          var c = clic(ctT, ct), n = c.org + c.ads;
+          sous.push([NOM_CT[ct] || ct, '', n0(n) + (c.ads ? ' (dont ' + nombre(c.ads) + ' Ads)' : ''),
+                     n && (somme.org + somme.ads) ? pct(n, somme.org + somme.ads) + ' des clics de la page' : '', ct]);
+        });
       }
-      cf.appendChild(c);
+      var tr = document.createElement('tr');
+      var td = document.createElement('td'); td.className = 'etape';
+      if (sous.length) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'deplier';
+        b.setAttribute('aria-expanded', 'false'); b.textContent = l.nom;
+        td.appendChild(b);
+      } else td.textContent = l.nom;
+      tr.appendChild(td);
+      cellule(tr, l.vis ? nombre(l.vis) : '0', cls0(l.vis));
+      cellule(tr, cts.length ? n0(l.clics) : '—', cts.length ? cls0(l.clics) : 'num');
+      cellule(tr, l.taux === null ? '—' : txPct(l.taux), 'num');
+      if (comparable) { var e = l.prev === null ? { t: '—', c: '' } : evol(l.vis, l.prev, aPrec); cellule(tr, e.t, 'num ' + e.c); }
+      cellule(tr, l.verdict ? VERD[l.verdict] : '—', 'num' + (l.verdict === 'ok' ? ' hausse' : l.verdict === 'faible' ? ' baisse' : ''));
+      tb.appendChild(tr);
+      var lignesSous = sous.map(function (s) {
+        var r = document.createElement('tr'); r.className = 'sous'; r.hidden = true;
+        var a = document.createElement('td'); a.className = 'etape'; a.textContent = s[0]; if (s[4]) a.title = 'Jeton : ' + s[4];
+        r.appendChild(a);
+        cellule(r, s[1], 'num'); cellule(r, s[2], 'num'); cellule(r, s[3], 'num');
+        if (comparable) cellule(r, '', 'num');
+        cellule(r, '', 'num');
+        tb.appendChild(r); return r;
+      });
+      if (sous.length) b.addEventListener('click', function () {
+        var ouvert = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(ouvert));
+        lignesSous.forEach(function (r) { r.hidden = !ouvert; });
+      });
     });
+    etiqueter(t);
+  }
 
-    // Page Loi de finances : un emplacement par carte, côte à côte.
-    var visLoi = visitesDe(d.visites_par_page, ['loi_finances']);
-    var nbVisLoi = visLoi.org + visLoi.ads, ctT = clicsPourTaux(d);
-    var cl = $('cartes-loi'); cl.innerHTML = '';
-    [['loi_finances_csg', 'Encadré CSG 18,6 %'], ['loi_finances_lmnp', 'Encadré amortissement LMNP'],
-     ['loi_finances', 'Carte finale — badge'], ['loi_finances_qr', 'Carte finale — QR (ordinateur)']].forEach(function (x) {
-      var c = clic(d.appstore_par_ct, x[0]), cp = clic(P && P.appstore_par_ct, x[0]), ct = clic(ctT, x[0]);
-      var n = c.org + c.ads;
-      var carte = document.createElement('div'); carte.className = 'carte';
-      var v = document.createElement('div'); v.className = 'valeur'; v.textContent = nombre(n);
-      var nom = document.createElement('div'); nom.className = 'nom'; nom.textContent = x[1] + ' · ' + x[0];
-      var t = document.createElement('div'); t.className = 'evol';
-      t.textContent = nbVisLoi ? 'taux ' + pct(ct.org + ct.ads, nbVisLoi) + ' des visites' : 'taux : visites pas encore mesurées';
-      carte.appendChild(v); carte.appendChild(nom); carte.appendChild(t);
-      var e = evol(n, cp.org + cp.ads, aPrec);
-      if (e.t !== '—') { var ev = document.createElement('div'); ev.className = 'evol ' + e.c; ev.textContent = e.t + ' ' + LIB_PREC; carte.appendChild(ev); }
-      cl.appendChild(carte);
-    });
-
+  function rendreParcours(d) {
+    var aPrec = !!d.precedent;
+    tableParcours('tbl-parcours-quittance', parcoursQuittance(d), aPrec);
+    tableParcours('tbl-parcours-calc', parcoursCalc(d), aPrec);
     var tfa = $('tbl-fenetre-appareil'); tfa.innerHTML = '';
-    var tbfa = entete(tfa, ['Appareil et action proposée', 'Affichages', 'Clics App Store', 'Taux de clic']);
+    var tbfa = entete(tfa, ['Appareil — action proposée', 'Affichages', 'Clics App Store', 'Taux de clic']);
     fenetreAppareils(d).forEach(function (l) {
       var tr = document.createElement('tr');
       cellule(tr, l[0], 'etape');
-      cellule(tr, l[1] ? nombre(l[1]) : '·', 'num' + (l[1] ? '' : ' zero'));
-      cellule(tr, l[2] === null ? '—' : l[2] ? nombre(l[2]) : '·', 'num' + (l[2] ? '' : ' zero'));
+      cellule(tr, n0(l[1]), cls0(l[1]));
+      cellule(tr, l[2] === null ? '—' : n0(l[2]), l[2] === null ? 'num' : cls0(l[2]));
       cellule(tr, l[2] === null ? '—' : pct(l[2], l[1]), 'num');
       tbfa.appendChild(tr);
     });
+    [ 'tbl-parcours-quittance', 'tbl-parcours-calc', 'tbl-fenetre-appareil' ].forEach(function (id) { etiqueter($(id)); });
+  }
 
-    tableParcours('tbl-parcours-quittance', parcoursQuittance(d), aPrec);
-    tableParcours('tbl-parcours-calc', parcoursCalc(d), aPrec);
-
-    // Familles
-    var tf = $('tbl-familles'); tf.innerHTML = '';
-    var tbf = entete(tf, ['Famille', 'Organique', 'Google Ads', 'Total', 'Part', LIB_PREC]);
-    familles(d).forEach(function (l) {
-      var tr = document.createElement('tr');
-      cellule(tr, l.nom, 'etape');
-      cellule(tr, nombre(l.org), 'num' + (l.org ? '' : ' zero'));
-      cellule(tr, nombre(l.ads), 'num' + (l.ads ? '' : ' zero'));
-      cellule(tr, nombre(l.tot), 'num' + (l.tot ? '' : ' zero'));
-      cellule(tr, l.part, 'num');
-      var e = evol(l.tot, l.prev, aPrec); cellule(tr, e.t, 'num ' + e.c);
-      tbf.appendChild(tr);
+  function rendreDetail(d) {
+    var P = d.precedent, aPrec = !!P;
+    var noms = Object.keys(d.evenements);
+    // Compteurs bruts : tous les événements, nommés en clair.
+    var tc = $('tbl-compteurs'); tc.innerHTML = '';
+    var tbc = entete(tc, ['Compteur', 'Total', 'Évolution']);
+    noms.forEach(function (n) {
+      var tr = document.createElement('tr'), v = d.evenements[n].total;
+      cellule(tr, nomEvt(n), 'etape');
+      cellule(tr, n0(v), cls0(v));
+      var e = n === 'Page_Vue' && !visitesComparables(d) ? { t: '—', c: '' } : evol(v, total(P && P.evenements, n), aPrec);
+      cellule(tr, e.t, 'num ' + e.c);
+      tbc.appendChild(tr);
     });
-
-    // Totaux
-    var cartes = $('cartes');
-    cartes.innerHTML = '';
-    Object.keys(d.evenements).forEach(function (nom) {
-      var c = document.createElement('div');
-      c.className = 'carte';
-      var v = document.createElement('div');
-      v.className = 'valeur';
-      v.textContent = nombre(d.evenements[nom].total);
-      var n = document.createElement('div');
-      n.className = 'nom';
-      n.textContent = nom.replace(/_/g, ' ');
-      c.appendChild(v); c.appendChild(n);
-      var e = evol(d.evenements[nom].total, total(P && P.evenements, nom), aPrec);
-      if (e.t !== '—') {
-        var ev = document.createElement('div'); ev.className = 'evol ' + e.c;
-        ev.textContent = e.t + ' ' + LIB_PREC; c.appendChild(ev);
-      }
-      cartes.appendChild(c);
-    });
-
-    // Par emplacement : tous les ct connus, zéros compris, pour qu'un
-    // emplacement sans clic se voie au lieu de disparaître du tableau.
-    var corpsCt = $('tbl-ct').querySelector('tbody');
-    corpsCt.innerHTML = '';
-    var lignesCt = ctConnus(d).map(function (ct) {
-      var c = clic(d.appstore_par_ct, ct), p = clic(P && P.appstore_par_ct, ct);
-      return { ct: ct, org: c.org, ads: c.ads, tot: c.org + c.ads, prev: p.org + p.ads };
-    }).sort(function (a, b) { return b.tot - a.tot || a.ct.localeCompare(b.ct); });
-    var somme = lignesCt.reduce(function (s, l) { return s + l.tot; }, 0);
-    lignesCt.forEach(function (l) {
-      var tr = document.createElement('tr');
-      cellule(tr, l.ct, l.tot ? '' : 'zero');
-      cellule(tr, l.org ? nombre(l.org) : '·', 'num' + (l.org ? '' : ' zero'));
-      cellule(tr, l.ads ? nombre(l.ads) : '·', 'num' + (l.ads ? '' : ' zero'));
-      cellule(tr, l.tot ? nombre(l.tot) : '·', 'num' + (l.tot ? '' : ' zero'));
-      cellule(tr, l.tot ? pct(l.tot, somme) : '·', 'num' + (l.tot ? '' : ' zero'));
-      var e = evol(l.tot, l.prev, aPrec); cellule(tr, e.t, 'num ' + e.c);
-      corpsCt.appendChild(tr);
-    });
+    etiqueter(tc);
 
     // Par jour
-    var noms = Object.keys(d.evenements);
     var tete = $('tbl-jours').querySelector('thead tr');
     tete.innerHTML = '<th>Jour</th>';
     noms.forEach(function (n) {
       var th = document.createElement('th');
       th.className = 'num';
       th.textContent = court(n);
-      if (court(n) !== n.replace(/_/g, ' ')) th.title = n.replace(/_/g, ' ');
+      th.title = nomEvt(n);
       tete.appendChild(th);
     });
     var corps = $('tbl-jours').querySelector('tbody');
@@ -765,26 +777,32 @@
     var jours = Object.keys(d.evenements[noms[0]].par_jour).reverse();
     jours.forEach(function (j) {
       var tr = document.createElement('tr');
-      var td = document.createElement('td'); td.textContent = j; tr.appendChild(td);
+      var td = document.createElement('td'); td.textContent = jjmmaaaa(j); tr.appendChild(td);
       noms.forEach(function (n) {
         var v = d.evenements[n].par_jour[j];
         var c = document.createElement('td');
-        c.className = 'num' + (v ? '' : ' zero');
-        c.textContent = v ? nombre(v) : '·';
+        c.className = cls0(v);
+        c.textContent = n0(v);
         tr.appendChild(c);
       });
       corps.appendChild(tr);
     });
-
-    // Rappel des abréviations employées dans l'en-tête.
-    $('legende').textContent = noms
-      .filter(function (n) { return court(n) !== n.replace(/_/g, ' '); })
-      .map(function (n) { return court(n) + ' = ' + n.replace(/_/g, ' '); })
-      .join(' · ');
-
-    $('resultats').hidden = false;
+    $('legende').textContent = noms.map(function (n) { return court(n) + ' = ' + nomEvt(n); }).join(' · ');
   }
 
+  // Dernier jeu de données rendu : l'export travaille dessus plutôt que
+  // de relire le DOM, ce qui garderait les nombres déjà mis en forme.
+  var dernier = null;
+
+  function rendre(d) {
+    dernier = d;
+    rendrePeriode(d);
+    rendreEssentiel(d);
+    rendrePages(d);
+    rendreParcours(d);
+    rendreDetail(d);
+    $('resultats').hidden = false;
+  }
   /* ── EXPORT ───────────────────────────────────────────────────
    * Point-virgule et non virgule : les nombres français s'écrivent
    * avec une virgule décimale, et Excel en français attend le
@@ -884,7 +902,7 @@
              + ' (' + d.periode.jours + ' jours' + (aPrec ? ', comparé à la période précédente' : '') + ')', ''];
     noms.forEach(function (n) {
       var e = evol(d.evenements[n].total, total(d.precedent && d.precedent.evenements, n), aPrec);
-      L.push('• ' + n.replace(/_/g, ' ') + ' : ' + nombre(d.evenements[n].total) + (e.t !== '—' ? ' (' + e.t + ')' : ''));
+      L.push('• ' + nomEvt(n) + ' : ' + nombre(d.evenements[n].total) + (e.t !== '—' ? ' (' + e.t + ')' : ''));
     });
     var cs = constats(d);
     if (cs.length) { L.push('', 'Constats :'); cs.forEach(function (c) { L.push('• ' + c[1]); }); }
