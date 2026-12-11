@@ -144,7 +144,17 @@
     "sameAs": [
       "https://apps.apple.com/fr/app/bailleursuite/id6772793420"
     ],
-    "dateModified": "2026-12-01"
+    "subjectOf": {
+      "@type": "NewsArticle",
+      "headline": "BailleurSuite : une app française pour simplifier la gestion locative",
+      "url": "https://iphonesoft.fr/2026/12/11/bailleursuite-app-francaise-simplifier-gestion-locative",
+      "datePublished": "2026-12-11",
+      "publisher": {
+        "@type": "Organization",
+        "name": "iPhoneSoft"
+      }
+    },
+    "dateModified": "2026-12-11"
   }
 </script>
 <!-- Schema.org FAQPage -->
@@ -1046,6 +1056,37 @@
   @media(max-width:640px){
     .definition-section{padding:28px 18px 0}
     .definition{font-size:.95rem;text-align:left}
+  }
+
+  /* Bandeau presse : une ligne sur desktop, deux sur mobile. */
+  .presse{max-width:1140px;margin:0 auto;padding:0 24px}
+  .presse-ligne{
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    padding:14px 0;margin:0;text-align:center;
+    font-family:var(--sans);font-size:.85rem;line-height:1.5;font-weight:400;
+    color:var(--ink-light);
+  }
+  .presse-label{
+    font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    margin-right:10px;
+  }
+  .presse-titre{font-style:normal}
+  .presse-ligne a{color:var(--mint);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  @media(max-width:640px){
+    .presse{padding:0 16px}
+    /* Ligne 1 : libellé, média, date. Ligne 2 : titre (coupé par une ellipse) et lien. */
+    .presse-ligne{
+      display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px;
+      font-size:.8rem;text-align:left;
+    }
+    .presse-sep{display:none}
+    .presse-label{order:1;margin-right:0}
+    .presse-media{order:2}
+    .presse-date{order:3}
+    .presse-date::before{content:"· ";}
+    .presse-ligne::after{content:"";order:4;flex-basis:100%;height:0}
+    .presse-titre{order:5;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .presse-ligne a{order:6}
   }
 
   .rythme-section{padding:0 24px 72px}
@@ -2090,6 +2131,10 @@
     </ol>
   </div>
 </section>
+
+<aside class="presse" aria-label="Ils en parlent">
+  <p class="presse-ligne"><span class="presse-label">Ils en parlent</span> <span class="presse-media">iPhoneSoft</span><span class="presse-sep"> — </span><cite class="presse-titre">«&nbsp;BailleurSuite&nbsp;: une app française pour simplifier la gestion locative&nbsp;»</cite><span class="presse-sep"> — </span><time class="presse-date" datetime="2026-12-11">11&nbsp;décembre&nbsp;2026</time><span class="presse-sep"> · </span><a href="https://iphonesoft.fr/2026/12/11/bailleursuite-app-francaise-simplifier-gestion-locative" target="_blank" rel="noopener">Lire l'article</a></p>
+</aside>
 
 <section class="pricing-section" id="tarifs">
   <div class="container">

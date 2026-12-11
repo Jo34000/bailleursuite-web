@@ -63,3 +63,12 @@
 
 ## Navigation
 - Source unique : tools/nav.py (`--appliquer` pour réécrire).
+
+## Presse
+- Mentions affichées : bandeau « Ils en parlent » (home, avant les
+  tarifs ; fin de /application-gestion-locative-iphone). Nom du média
+  en texte, aucun logo. Chaque article est aussi déclaré dans
+  `subjectOf` du nœud JSON-LD #software de la home.
+- iPhoneSoft — « BailleurSuite : une app française pour simplifier la
+  gestion locative » — 11 décembre 2026 —
+  https://iphonesoft.fr/2026/12/11/bailleursuite-app-francaise-simplifier-gestion-locative
